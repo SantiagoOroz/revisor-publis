@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis publicaciones</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f2f3f5;--card:#fff;--txt:#1c1e21;--sub:#636870;--borde:#dfe1e5;--hover:#f7f8fa;--acento:#4f46e5;--rojo:#dc2626;--naranja:#ea580c;--ambar:#ca8a04}
+@media (prefers-color-scheme:dark){:root{--bg:#121314;--card:#1d1e20;--txt:#e4e6eb;--sub:#9a9ea6;--borde:#303236;--hover:#25272a;--acento:#818cf8}}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acento);text-decoration:none}a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--borde)}
+.barra{max-width:1400px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center}
+.barra h1{font-size:17px;margin:0;white-space:nowrap}
+.barra input{flex:1;min-width:100px;max-width:560px;padding:7px 12px;border-radius:18px;border:1px solid var(--borde);background:var(--bg);color:var(--txt);font:inherit}
+.barra select{padding:6px;border-radius:6px;border:1px solid var(--borde);background:var(--bg);color:var(--txt);font:inherit}
+.barra .info{margin-left:auto;color:var(--sub);font-size:12px;white-space:nowrap}
+.layout{max-width:1400px;margin:0 auto;padding:12px 16px;display:grid;grid-template-columns:210px minmax(0,1fr) 270px;gap:16px;align-items:start}
+.lado{position:sticky;top:62px;background:var(--card);border:1px solid var(--borde);border-radius:8px;padding:8px}
+.lado h3{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--sub);margin:4px 8px 6px}
+.filtro{display:flex;width:100%;justify-content:space-between;gap:6px;border:0;background:none;color:var(--txt);padding:6px 8px;border-radius:6px;cursor:pointer;font:inherit;text-align:left}
+.filtro:hover{background:var(--hover)}
+.filtro.on{background:var(--acento);color:#fff}
+.filtro span:last-child{color:inherit;opacity:.7;font-size:12px}
+.prox{display:flex;gap:8px;align-items:center;padding:6px;border-radius:6px;color:var(--txt)}
+.prox:hover{background:var(--hover);text-decoration:none}
+.prox img,.prox .ico{width:40px;height:40px;border-radius:6px;object-fit:cover;flex:none;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.prox div{min-width:0;font-size:13px;line-height:1.3}
+.prox .evt{display:block;font-size:11px;color:var(--sub)}
+.prox b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.lista{background:var(--card);border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+.post{display:grid;grid-template-columns:44px 120px minmax(0,1fr);gap:12px;padding:10px 12px;border-bottom:1px solid var(--borde)}
+.post:last-child{border-bottom:0}
+.post:hover{background:var(--hover)}
+.post.oculto{display:none}
+.voto{text-align:center;font-weight:700;font-size:15px;color:var(--ambar);padding-top:2px;line-height:1.1}
+.voto small{display:block;font-size:10px;font-weight:400;color:var(--sub)}
+.voto .menc{color:var(--acento);font-weight:600}
+.mini{width:120px;height:90px;border-radius:6px;object-fit:cover;background:var(--bg);cursor:zoom-in;display:block}
+.mini.ico{display:flex;align-items:center;justify-content:center;font-size:32px;cursor:default}
+.meta{color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta code{font-size:11px}
+.post h2{font-size:15.5px;margin:2px 0 4px;line-height:1.3}
+.marca{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;border:1px solid var(--borde);margin:0 4px 4px 0;white-space:nowrap}
+.marca.urgente{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.marca.pronto{background:var(--naranja);border-color:var(--naranja);color:#fff}
+.resumen{color:var(--txt);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post.abierto .resumen{display:block}
+.abajo{display:flex;gap:14px;margin-top:6px;font-size:12.5px;font-weight:600;flex-wrap:wrap}
+.abajo button{border:0;background:none;color:var(--sub);font:inherit;cursor:pointer;padding:0}
+.abajo button:hover{color:var(--txt)}
+.det{display:none;margin-top:8px}
+.post.abierto .det{display:block}
+.paso{margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--acento);background:var(--bg);border-radius:4px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0}
+dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere}
+.falta{color:var(--naranja);font-size:12.5px;margin-top:6px}
+.vacio{text-align:center;color:var(--sub);padding:40px 0}
+#visor{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+#visor img{max-width:96vw;max-height:96vh}
+.nota{margin:0 0 8px;padding:6px 10px;border-left:3px solid var(--ambar);background:var(--bg);border-radius:4px;white-space:pre-wrap}
+.abajo .web{padding:2px 4px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;display:none;z-index:20;max-width:90vw}
+dialog{border:1px solid var(--borde);border-radius:10px;background:var(--card);color:var(--txt);padding:16px;width:min(560px,94vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h3{margin:0 0 10px;font-size:15px}
+dialog label{display:block;font-size:12px;color:var(--sub);margin:8px 0 2px}
+dialog input,dialog textarea,dialog select{width:100%;padding:7px 9px;border-radius:6px;border:1px solid var(--borde);background:var(--bg);color:var(--txt);font:inherit}
+dialog textarea{min-height:70px;resize:vertical}
+dialog .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+dialog .bt button{padding:7px 16px;border-radius:6px;border:1px solid var(--borde);background:var(--bg);color:var(--txt);font:inherit;cursor:pointer}
+dialog .bt button.ok{background:var(--acento);border-color:var(--acento);color:#fff}
+dialog.solo-nota .f:not(.fn){display:none}
+@media (max-width:1100px){.layout{grid-template-columns:190px minmax(0,1fr)}.der{display:none}}
+@media (max-width:760px){
+ .layout{grid-template-columns:1fr;padding:8px}
+ .izq{position:static;display:flex;gap:6px;overflow-x:auto;padding:6px}
+ .izq h3{display:none}.izq .filtro{width:auto;flex:none;white-space:nowrap;border:1px solid var(--borde)}
+ .post{grid-template-columns:84px minmax(0,1fr)}.voto{display:none}.mini{width:84px;height:84px}
+ .barra .info{display:none}
+}
+.post[data-cat="hackatones"]{background:#fdf2d0}.post[data-cat="postulaciones_pyme"]{background:#fde6d8}.post[data-cat="becas_convocatorias"]{background:#e4f1dc}.post[data-cat="eventos"]{background:#fae3e9}.post[data-cat="claude_habilidades"]{background:#ebe6f7}.post[data-cat="conceptos"]{background:#e0eef7}.post[data-cat="herramientas"]{background:#eee9dd}.post[data-cat="otros"]{background:#ececea}.post:hover{filter:brightness(.97)}
+@media (prefers-color-scheme:dark){.post[data-cat="hackatones"]{background:#3a3320}.post[data-cat="postulaciones_pyme"]{background:#3a2b22}.post[data-cat="becas_convocatorias"]{background:#243226}.post[data-cat="eventos"]{background:#38262c}.post[data-cat="claude_habilidades"]{background:#2b2840}.post[data-cat="conceptos"]{background:#202f3a}.post[data-cat="herramientas"]{background:#322f27}.post[data-cat="otros"]{background:#2a2a2a}.post:hover{filter:brightness(1.12)}}
+</style></head><body>
+<header>
+<div class="barra"><h1>📰 Mis publicaciones</h1><input id="q" type="search" placeholder="Buscar por título, organizador, texto…"><select id="orden" title="Ordenar"><option value="recientes">Más recientes</option><option value="cierre">Cierran antes</option><option value="encaje">Mejor encaje</option></select><span class="info">Actualizado 2026-12-03 · se genera solo</span></div>
+</header>
+<div class="layout">
+<nav class="lado izq"><h3>Secciones</h3><button class="filtro on" data-f="activas"><span>🏠 Todas</span><span>29</span></button><button class="filtro" data-f="plazo"><span>⏰ Con fecha</span><span>5</span></button><button class="filtro" data-f="cat:hackatones"><span>💻 Hackatones</span><span>10</span></button><button class="filtro" data-f="cat:becas_convocatorias"><span>🎓 Becas y convocatorias</span><span>7</span></button><button class="filtro" data-f="cat:claude_habilidades"><span>🤖 Claude y habilidades</span><span>3</span></button><button class="filtro" data-f="cat:conceptos"><span>💡 Conceptos</span><span>1</span></button><button class="filtro" data-f="cat:herramientas"><span>🛠️ Herramientas</span><span>7</span></button><button class="filtro" data-f="cat:otros"><span>📌 Otros</span><span>1</span></button><button class="filtro" data-f="archivo"><span>🗄️ Archivo</span><span>3</span></button><button class="filtro" data-f="papelera"><span>🗑️ Papelera</span><span>1</span></button></nav>
+<main>
+<div class="lista" id="feed">
+<article class="post" id="ig-3" data-cat="hackatones" data-arch="1" data-fl="" data-encaje="1" data-creado="2026-11-30" data-n="3" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★1<small>de 10</small></div>
+<div class="mini ico">💻</div>
+<div>
+<div class="meta">💻 Hackatones · 20xVeinte (Ciudad de Buenos Aires) · 2026-11-30 · <code>ig-3</code></div>
+<h2>20xVeinte HACK: ideas para la Ciudad (Buenos Aires)</h2>
+<div><span class="marca">descartada</span></div>
+<div class="resumen">Dossier en PDF de Drive (leído en el navegador integrado): hackatón cívico presencial de una tarde, sobre desafíos de la Ciudad de Buenos Aires. No es de IA ni remoto.</div>
+<div class="det">
+<div class="paso">👉 descartar (presencial en Buenos Aires, sin viaje pago)</div>
+<dl><dt>Organizador</dt><dd>20xVeinte (Ciudad de Buenos Aires)</dd><dt>Fecha del evento</dt><dd>Domingo 6 de diciembre de 2026, 17 a 20:30 hs</dd><dt>Modalidad</dt><dd>Presencial en Dársena Bar, Cabrera 4354 (CABA). Equipos de 3 a 4 personas, de 16 a 30 años; no hace falta programar; 70 minutos de trabajo y pitch de 90 segundos.</dd><dt>Premios</dt><dd>Premios para los equipos ganadores y la idea ganadora se convierte en proyecto (según el dossier).</dd><dt>Por qué encaja</dt><dd>Presencial en CABA de una sola tarde, sin viaje pago; no sirve desde Tierra del Fuego.</dd><dt>Link</dt><dd><a href="https://drive.google.com/file/d/1yAudsNu8lP5Or64ktAQfAJ406t53qYKX/view" target="_blank" rel="noopener">https://drive.google.com/file/d/1yAudsNu8lP5Or64ktAQfAJ406t53qYKX/view</a></dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, requisitos, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://drive.google.com/file/d/1yAudsNu8lP5Or64ktAQfAJ406t53qYKX/view" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://drive.google.com/file/d/1yAudsNu8lP5Or64ktAQfAJ406t53qYKX/view?fbclid=PAdGRzdgV51oNleHRuA2FlbQIxMQBwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwABp_yhHySgxyumuR3buvKZPy6KqM-L8uKNTzq-pDYD9HS3Bt-RfIB9WNz1T7h9_aem_M9xRwOCbc2mAeiqfZSzz9w&amp;utm_source=ig&amp;utm_medium=social&amp;utm_content=link_in_bio" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, requisitos, costo">⚠️ 4 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-4" data-cat="hackatones" data-arch="0" data-fl="" data-encaje="4" data-creado="2026-11-30" data-n="4" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★4<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/4/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · Google, AWS, Netflix, Apple, Reddit · 2026-11-30 · <code>ig-4</code></div>
+<h2>Hackatones de big tech: Google, AWS, Netflix, Apple, Reddit (diciembre 2026)</h2>
+<div class="resumen">Post que anuncia hackatones de Google, AWS, Netflix, Apple y Reddit, con pool de premios de más de US$100.000 y cierres en diciembre de 2026. El cierre exacto y los links no están en la publicación. Info de caption e imagen.</div>
+<div class="det">
+<div class="paso">👉 Pedir los links con el comentario HACKATHON y confirmar las fechas de cierre de diciembre 2026.</div>
+<dl><dt>Organizador</dt><dd>Google, AWS, Netflix, Apple, Reddit</dd><dt>Premios</dt><dd>Pool de premios de más de US$100.000 (según la imagen)</dd><dt>Por qué encaja</dt><dd>Hackatones de empresas grandes en IA y desarrollo, prioridad alta del perfil.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, fecha_evento, requisitos, modalidad, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DgSa4mLmnv8/?img_index=3&amp;avpt=M3hkbXd3Nnhtc3Bs" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, fecha_evento, requisitos, modalidad, costo">⚠️ 6 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-6" data-cat="becas_convocatorias" data-arch="0" data-fl="" data-encaje="3" data-creado="2026-11-30" data-n="6" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★3<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/6/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🎓 Becas y convocatorias · 2026-11-30 · <code>ig-6</code></div>
+<h2>11 cursos gratuitos con certificado (11 horas)</h2>
+<div class="resumen">Post con 11 cursos gratuitos con certificado que se hacen en unas 11 horas. Los links están detrás de un comentario y no se leyeron. Info de caption e imagen; el caption dice que son gratuitos.</div>
+<div class="det">
+<div class="paso">👉 Comentar "Certified" para recibir los links y elegir los cursos de IA o cloud.</div>
+<dl><dt>Modalidad</dt><dd>Online, autoguiado (según caption)</dd><dt>Costo</dt><dd>Gratuito (según caption)</dd><dt>Por qué encaja</dt><dd>Formación gratuita útil para el CV, aunque no es específicamente de IA.</dd></dl>
+<div class="falta">⚠️ Falta: link, organizador, fecha_limite, requisitos</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DfZ6wM7uT91/?knvt=NjdpOG84azUxODN2" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, organizador, fecha_limite, requisitos">⚠️ 4 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-7" data-cat="becas_convocatorias" data-arch="0" data-fl="" data-encaje="8" data-creado="2026-11-30" data-n="7" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★8<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/7/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🎓 Becas y convocatorias · Anthropic (según el post; cuenta de terceros @decode.dani) · 2026-11-30 · <code>ig-7</code></div>
+<h2>Programa de formación en IA de Anthropic (grupo de enero 2027), con pago de US$60K según el post</h2>
+<div class="resumen">Post de un tercero que promociona un programa de Anthropic con US$60K para aprender IA; las aplicaciones para el grupo de enero 2027 están abiertas, pero no hay fecha de cierre. El link se pide por comentario. Conviene validar los datos en la fuente oficial porque es un post de terceros.</div>
+<div class="det">
+<div class="paso">👉 Verificar la convocatoria en el sitio oficial de Anthropic antes de pedir el link (comentar FELLOW).</div>
+<dl><dt>Organizador</dt><dd>Anthropic (según el post; cuenta de terceros @decode.dani)</dd><dt>Fecha del evento</dt><dd>Grupo de enero 2027</dd><dt>Costo</dt><dd>Gratuito (el programa paga, según el post)</dd><dt>Premios</dt><dd>US$60.000 (según el post)</dd><dt>Requisitos</dt><dd>No se requiere experiencia previa en IA ni título (según el post)</dd><dt>Por qué encaja</dt><dd>Formación en IA con mentores de Anthropic, muy alineada al perfil; falta confirmar que acepte residentes en Argentina.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, modalidad</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/Df6q3hwt_wi/?avpt=MXYzNHRxNGNweTNyag==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, modalidad">⚠️ 3 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-8" data-cat="claude_habilidades" data-arch="0" data-fl="" data-encaje="9" data-creado="2026-11-30" data-n="8" data-elim="0">
+<div class="voto" title="Valoración con tu perfil (base 8 + 1 por repetirse en 2 publicaciones)">★9<small>de 10</small><small class="menc">×2 pubs</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/8/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🤖 Claude y habilidades · Autor independiente (guía de fan, no de Anthropic) · 2026-11-30 · <code>ig-8</code></div>
+<h2>Guía de estudio gratuita para el examen Claude Certified Architect (no oficial)</h2>
+<div class="resumen">Guía de estudio gratuita, hecha por un fan y no por Anthropic, para el examen Claude Certified Architect (60 preguntas, 2 horas, aprobación con 720 de 1000). El examen está en acceso anticipado para empresas socias. El link se pide por comentario.</div>
+<div class="det">
+<div class="paso">👉 Pedir el repo con el comentario CERTIFIED y confirmar en el sitio oficial de Anthropic si el examen está disponible.</div>
+<dl><dt>Organizador</dt><dd>Autor independiente (guía de fan, no de Anthropic)</dd><dt>Modalidad</dt><dd>Examen de 60 preguntas en 2 horas; guía en web, PDF o ebook</dd><dt>Costo</dt><dd>Guía gratuita; examen: gratis en acceso anticipado para socios, con US$99 anunciados luego (según el post)</dd><dt>Requisitos</dt><dd>Orientado a quienes ya construyen con Claude (según el post)</dd><dt>Por qué encaja</dt><dd>Recurso práctico sobre Claude, prioridad alta del perfil.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, fecha_evento</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DfkuSysDh8y/?evlk=MWQyNmp1eGdyc3dyNQ==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, fecha_evento">⚠️ 3 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-9" data-cat="herramientas" data-arch="0" data-fl="" data-encaje="2" data-creado="2026-11-30" data-n="9" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★2<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/9/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🛠️ Herramientas · zerojsx (publicidad del curso) · 2026-11-30 · <code>ig-9</code></div>
+<h2>Bot que cambia el baile de un live de TikTok según regalos (Python, TikTokLive) y curso zerojsx</h2>
+<div class="resumen">Publicación en español que promociona una ruta de automatizaciones con n8n, Python y FastAPI (zerojsx.com) y muestra un bot que reacciona a regalos de TikTok Live. No es una convocatoria; el costo del curso no figura en el post.</div>
+<div class="det">
+<div class="paso">👉 Descartar, salvo que interese el ejemplo técnico de TikTokLive.</div>
+<dl><dt>Organizador</dt><dd>zerojsx (publicidad del curso)</dd><dt>Por qué encaja</dt><dd>Es mayormente publicidad de un curso de automatización; la idea técnica es interesante pero sin convocatoria.</dd><dt>Link</dt><dd><a href="https://zerojsx.com" target="_blank" rel="noopener">https://zerojsx.com</a></dd></dl>
+<div class="falta">⚠️ Falta: costo, fecha_limite, requisitos</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://zerojsx.com" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://www.instagram.com/reel/DgQlLNghpbx/?jplx=ZGhoajNkYnFrMzF3" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: costo, fecha_limite, requisitos">⚠️ 3 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-10" data-cat="hackatones" data-arch="0" data-fl="" data-encaje="6" data-creado="2026-11-30" data-n="10" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★6<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/10/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · Geek Room y Bifrost · 2026-11-30 · <code>ig-10</code></div>
+<h2>Global AI Hackathon 2026 (Geek Room / Bifrost)</h2>
+<div class="resumen">Imagen promocional de Geek Room y Bifrost para un hackatón global de IA 2026, con más de 2.500 participantes en 60 países (según la imagen). El caption solo dice "Pov: You are not ready for this!", así que no hay datos de fechas, links ni premios.</div>
+<div class="det">
+<div class="paso">👉 Buscar en el sitio de Geek Room las fechas, las bases y si es remoto.</div>
+<dl><dt>Organizador</dt><dd>Geek Room y Bifrost</dd><dt>Por qué encaja</dt><dd>Hackatón global de IA, alineado al perfil; faltan fechas, modalidad y costo.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, fecha_evento, requisitos, modalidad, costo, premios</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DfosXoHkYhk/?img_index=3&amp;dmpr=MWZieDFzOWswNzRmbw==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, fecha_evento, requisitos, modalidad, costo, premios">⚠️ 7 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-12" data-cat="herramientas" data-arch="0" data-fl="" data-encaje="6" data-creado="2026-11-30" data-n="12" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★6<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/12/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🛠️ Herramientas · 2026-11-30 · <code>ig-12</code></div>
+<h2>14 fallas de seguridad típicas de apps de vibe coding y prompt para auditarlas</h2>
+<div class="resumen">Lista de 14 chequeos de seguridad para apps hechas con vibe coding (accesos admin, precios editables, prompt injection, .env en Git, entre otros). Incluye un prompt de auditoría y la skill de seguridad de Cloudflare; el prompt se pide por comentario y no se leyó. Info de caption e imagen.</div>
+<div class="det">
+<div class="paso">👉 Pedir el prompt con el comentario PROMPT y revisar si aplica a las apps de AIDA o Tech del Fuego.</div>
+<dl><dt>Por qué encaja</dt><dd>Ciberseguridad y apps con IA, tema cercano al perfil; no es una convocatoria.</dd></dl>
+<div class="falta">⚠️ Falta: link, costo, fecha_limite</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DgXj1XQggH_/?evlk=MTB3aTY3bDA0NnRpeA==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, costo, fecha_limite">⚠️ 3 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-13" data-cat="hackatones" data-arch="0" data-fl="" data-encaje="5" data-creado="2026-12-02" data-n="13" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★5<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/13/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · DevEx · 2026-12-02 · <code>ig-13</code></div>
+<h2>DevEx Hackathon</h2>
+<div class="resumen">Post con la imagen 'DevEx Hackathon: un desafío mundial'. No tiene caption, así que la información viene solo de la imagen. No trae fechas, premios ni link.</div>
+<div class="det">
+<div class="paso">👉 Buscar la convocatoria oficial de DevEx Hackathon y revisar fechas, premios y requisitos.</div>
+<dl><dt>Organizador</dt><dd>DevEx</dd><dt>Por qué encaja</dt><dd>Hackatón internacional, en línea con el interés en hackatones; la publicación no trae datos concretos para evaluarla.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DgbOn-yMHCA/?jplx=MWM0YXRmNjcwNzFuYg==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo">⚠️ 7 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-14" data-cat="conceptos" data-arch="0" data-fl="" data-encaje="5" data-creado="2026-12-02" data-n="14" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★5<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/14/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💡 Conceptos · Y Combinator · 2026-12-02 · <code>ig-14</code></div>
+<h2>Cómo funciona la aplicación a Y Combinator (video de un fundador con dos ingresos)</h2>
+<div class="resumen">Reel de un fundador que entró dos veces a Y Combinator y explica cómo es la aplicación, desde el formulario hasta la respuesta el mismo día. El caption describe el tema; el video no se analizó cuadro por cuadro porque no hay archivo de video en la carpeta.</div>
+<div class="det">
+<div class="paso">👉 Ver el video completo y anotar los pasos de la aplicación si AIDA se postula.</div>
+<dl><dt>Organizador</dt><dd>Y Combinator</dd><dt>Por qué encaja</dt><dd>Consejos de aplicación a aceleradoras, útiles si AIDA busca financiamiento; no es una convocatoria abierta.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DgbwO3_BfIo/?lqvp=d2s1cnhubXVveDI3" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo">⚠️ 7 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-15" data-cat="claude_habilidades" data-arch="0" data-fl="" data-encaje="8" data-creado="2026-12-02" data-n="15" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★8<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/15/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🤖 Claude y habilidades · 2026-12-02 · <code>ig-15</code></div>
+<h2>Pedirle a Claude que argumente en contra de tu startup (4 etapas: idea, MVP, lanzamiento, escala)</h2>
+<div class="resumen">Reel de un fundador que divide la creación de una startup en idea, MVP, lanzamiento y escala, y propone preguntas para hacerle a Claude en cada etapa. Caption y pantalla coinciden; no se analizó el video cuadro por cuadro.</div>
+<div class="det">
+<div class="paso">👉 Probar el prompt de 'argumentar en contra' con una idea de AIDA o Tech del Fuego.</div>
+<dl><dt>Por qué encaja</dt><dd>Técnica práctica para usar Claude en la validación de ideas de emprendimiento, en línea con el interés en Claude.</dd></dl>
+<div class="falta">⚠️ Falta: link, organizador, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DgQVPivho5c/?lqvp=azJxZmRlZHpuaTY4" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, organizador, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo">⚠️ 8 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-17" data-cat="hackatones" data-arch="1" data-fl="" data-encaje="1" data-creado="2026-12-02" data-n="17" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★1<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/17/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · Codex Community · 2026-12-02 · <code>ig-17</code></div>
+<h2>Codex Community Hackathon: Fitness Edition (Kochi)</h2>
+<div><span class="marca">descartada</span></div>
+<div class="resumen">Hackatón presencial de Codex Community en Kochi, India, con temática de fitness y bienestar. Premios de créditos de OpenAI y ChatGPT Pro para los 3 primeros. El post pide registrarse por el link de la bio, que no aparece en el texto.</div>
+<div class="det">
+<div class="paso">👉 descartar (presencial en Kochi, India, sin viaje pago)</div>
+<dl><dt>Organizador</dt><dd>Codex Community</dd><dt>Fecha del evento</dt><dd>10 de diciembre de 2026, desde las 19:30</dd><dt>Modalidad</dt><dd>Presencial, TinkerSpace (Kochi, India)</dd><dt>Premios</dt><dd>US$1,750 en créditos de API de OpenAI y 3 meses de ChatGPT Pro para cada uno de los 3 primeros</dd><dt>Por qué encaja</dt><dd>Solo presencial en India; no es viable desde Tierra del Fuego.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, requisitos, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DgaPJdKyUbm/?avpt=d2RsMnBlaHVzYnJ5" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, requisitos, costo">⚠️ 4 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-18" data-cat="hackatones" data-arch="0" data-fl="" data-encaje="8" data-creado="2026-12-02" data-n="18" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★8<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/18/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · Geek Room y Superlinked · 2026-12-02 · <code>ig-18</code></div>
+<h2>Infer-a-Thon: The Agentic AI Hackathon (Superlinked x Geek Room)</h2>
+<div class="resumen">Hackatón online de 7 días, con dos pistas: agentes para negocios en India e ingeniería agéntica. La imagen dice 'Deadline Dec 5' sin aclarar si es el cierre de inscripción o el inicio; por eso fecha_limite queda vacía. Los premios no coinciden: el caption dice ₹1.5 lakh y la imagen US$1,500.</div>
+<div class="det">
+<div class="paso">👉 Revisar las bases en el link de Luma y registrar el equipo antes del inicio del 5 de diciembre.</div>
+<dl><dt>Organizador</dt><dd>Geek Room y Superlinked</dd><dt>Fecha del evento</dt><dd>5 al 11 de diciembre de 2026</dd><dt>Modalidad</dt><dd>100% en línea, equipos de 1 a 4 personas</dd><dt>Premios</dt><dd>Más de ₹1,50,000 según el caption; la imagen dice US$1,500 (verificar moneda)</dd><dt>Por qué encaja</dt><dd>Hackatón en línea de IA agéntica con equipos de hasta 4; encaja con el interés en hackatones y agentes.</dd><dt>Link</dt><dd><a href="https://luma.com/f7ef30j2" target="_blank" rel="noopener">https://luma.com/f7ef30j2</a></dd></dl>
+<div class="falta">⚠️ Falta: fecha_limite, requisitos, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://luma.com/f7ef30j2" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://www.instagram.com/p/DfsSNeFS68c/?dmpr=MXBscGtmYnBha3pmNQ==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: fecha_limite, requisitos, costo">⚠️ 3 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-19" data-cat="hackatones" data-arch="0" data-fl="2027-01-02" data-encaje="7" data-creado="2026-12-02" data-n="19" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★7<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/19/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · YAI Singapore (con PCBWay) · 2026-12-02 · <code>ig-19</code></div>
+<h2>YAI Singapore Youth AI Hackathon (temporada 26/27)</h2>
+<div><span class="marca ">⏰ cierra en 30 día(s) · 2027-01-02</span></div>
+<div class="resumen">Hackatón de IA para jóvenes de 7 a 24 años, con temas como arte con IA, robótica, IA para el bien común y agentes. Se puede construir en línea y presentar en línea desde el extranjero. Premios por S$35,550.</div>
+<div class="det">
+<div class="paso">👉 Armar equipo y registrarse antes del 2 de enero de 2027.</div>
+<dl><dt>Organizador</dt><dd>YAI Singapore (con PCBWay)</dd><dt>Fecha límite</dt><dd>2027-01-02</dd><dt>Fecha del evento</dt><dd>Desarrollo hasta el 9 de enero de 2027; demo final el 16 y 17 de enero de 2027</dd><dt>Modalidad</dt><dd>En línea, o presentación en línea desde el extranjero; finales en Singapur</dd><dt>Premios</dt><dd>S$35,550 en premios</dd><dt>Requisitos</dt><dd>Equipos de 1 a 4 personas; participantes de 7 a 24 años (categoría universitaria 18 a 24)</dd><dt>Por qué encaja</dt><dd>Hackatón de IA en línea para la categoría universitaria; permite cualquier herramienta de IA. Requiere equipo.</dd><dt>Link</dt><dd><a href="https://yai.sg/register/" target="_blank" rel="noopener">https://yai.sg/register/</a></dd></dl>
+<div class="falta">⚠️ Falta: costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://yai.sg/register/" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://www.instagram.com/p/Df9T2yuiXLT/?gwpx=azdzOHIzdXNscmho" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: costo">⚠️ 1 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-20" data-cat="becas_convocatorias" data-arch="0" data-fl="" data-encaje="3" data-creado="2026-12-02" data-n="20" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★3<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/20/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🎓 Becas y convocatorias · Harvard · 2026-12-02 · <code>ig-20</code></div>
+<h2>Curso gratuito de Harvard para crear videojuegos 2D</h2>
+<div class="resumen">Post de un medio sobre un curso gratuito de Harvard para crear juegos 2D, con ejemplos de Mario y Zelda. El caption pide consultar en los comentarios para acceder al curso, así que el link no está en la publicación.</div>
+<div class="det">
+<div class="paso">👉 Descartar salvo interés personal; el link se pide en los comentarios.</div>
+<dl><dt>Organizador</dt><dd>Harvard</dd><dt>Modalidad</dt><dd>Online, a ritmo propio</dd><dt>Costo</dt><dd>gratis</dd><dt>Por qué encaja</dt><dd>Formación gratuita, pero sobre desarrollo de videojuegos, fuera de los intereses declarados.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, fecha_evento, premios, requisitos</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DgbZk39FQM4/?knvt=cGl4b2V4cDBuN3cx" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, fecha_evento, premios, requisitos">⚠️ 5 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-21" data-cat="hackatones" data-arch="0" data-fl="2026-12-25" data-encaje="3" data-creado="2026-12-02" data-n="21" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★3<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/21/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · Queen's University (QHACKS) · 2026-12-02 · <code>ig-21</code></div>
+<h2>QHACKS 2027: Hacker Applications (Queen's University)</h2>
+<div><span class="marca ">⏰ cierra en 22 día(s) · 2026-12-25</span></div>
+<div class="resumen">Convocatoria de postulación de hackers para QHACKS 2027, el hackatón de Queen's University en Ontario, Canadá. El caption dice que cierra el 25 de diciembre; el año 2026 es inferido del nombre QHACKS 2027. El link está en la bio y no aparece en el texto.</div>
+<div class="det">
+<div class="paso">👉 Confirmar modalidad y si cubren viaje antes de postular</div>
+<dl><dt>Organizador</dt><dd>Queen's University (QHACKS)</dd><dt>Fecha límite</dt><dd>2026-12-25</dd><dt>Por qué encaja</dt><dd>Postulación a hackatón de universidad canadiense; probablemente presencial, hay que confirmar si cubren viaje.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_evento, premios, requisitos, modalidad, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DgYhlitFc7v/?img_index=2&amp;avpt=Y3hzZ3pldmpzOTdn" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_evento, premios, requisitos, modalidad, costo">⚠️ 6 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-22" data-cat="otros" data-arch="0" data-fl="" data-encaje="2" data-creado="2026-12-02" data-n="22" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★2<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/22/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">📌 Otros · 2026-12-02 · <code>ig-22</code></div>
+<h2>6 certificaciones que valen la pena (carrusel de un creador)</h2>
+<div class="resumen">Carrusel que dice que hay 6 certificaciones que valen la pena, con la imagen de un certificado de CS50 de Harvard como ejemplo. Las 6 no están nombradas en el texto: el caption pide comentar 'Courses' para recibirlas por DM.</div>
+<div class="det">
+<div class="paso">👉 Descartar, o pedir el listado si hace falta. El caption lo entrega por DM.</div>
+<dl><dt>Por qué encaja</dt><dd>Consejos generales de certificaciones sin una oportunidad concreta; el listado completo no está en el post.</dd></dl>
+<div class="falta">⚠️ Falta: link, organizador, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/Df7HoVGjMB9/?img_index=4&amp;hvrq=a2s1eTduMml3aDJn" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, organizador, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo">⚠️ 8 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-23" data-cat="postulaciones_pyme" data-arch="1" data-fl="2026-11-25" data-encaje="3" data-creado="2026-12-02" data-n="23" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★3<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/23/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🏢 Postulaciones PyME · Gobierno de la Ciudad de Buenos Aires, Ministerio de Desarrollo Económico (BA in Game) · 2026-12-02 · <code>ig-23</code></div>
+<h2>BA Desarrolla Videojuegos (segunda edición)</h2>
+<div><span class="marca">venció el 2026-11-25</span></div>
+<div class="resumen">Convocatoria del Gobierno porteño para proyectos de videojuegos, con aportes no reembolsables en dos líneas. La presentación por TAD era hasta el 25 de noviembre, así que ya venció. Solo aplica a desarrolladores con sede en CABA.</div>
+<div class="det">
+<div class="paso">👉 Descartar: la presentación cerró el 25/11 y pide sede en la Ciudad.</div>
+<dl><dt>Organizador</dt><dd>Gobierno de la Ciudad de Buenos Aires, Ministerio de Desarrollo Económico (BA in Game)</dd><dt>Fecha límite</dt><dd>2026-11-25</dd><dt>Premios</dt><dd>Aportes no reembolsables: línea Demo hasta $10 millones (también para desarrolladores individuales); línea Alto Impacto hasta $600 millones (empresas con al menos dos juegos publicados y cofinanciamiento)</dd><dt>Requisitos</dt><dd>Desarrolladores, equipos y empresas con sede en la Ciudad de Buenos Aires</dd><dt>Por qué encaja</dt><dd>Requiere sede en CABA y ya cerró; no aplica a Tierra del Fuego.</dd><dt>Link</dt><dd><a href="https://buenosaires.gob.ar/desarrolloeconomico/industrias-creativas/ba-desarrolla-videojuegos" target="_blank" rel="noopener">https://buenosaires.gob.ar/desarrolloeconomico/industrias-creativas/ba-desarrolla-videojuegos</a></dd></dl>
+<div class="falta">⚠️ Falta: fecha_evento, modalidad, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://buenosaires.gob.ar/desarrolloeconomico/industrias-creativas/ba-desarrolla-videojuegos" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://www.instagram.com/p/DfnZgqem--G/?img_index=2&amp;hvrq=c3h6Mzk4d3BiMjZy" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: fecha_evento, modalidad, costo">⚠️ 3 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-26" data-cat="herramientas" data-arch="0" data-fl="" data-encaje="6" data-creado="2026-12-02" data-n="26" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★6<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/26/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🛠️ Herramientas · 2026-12-02 · <code>ig-26</code></div>
+<h2>Hackathon-Tools: repositorio de GitHub con herramientas para hackatones</h2>
+<div class="resumen">Reel que recomienda un repositorio de GitHub con herramientas para hackatones, con más de 500 estrellas según el caption. Se ve la página del repo en la pantalla. El link se envía por DM a quien comente LINK.</div>
+<div class="det">
+<div class="paso">👉 Buscar el repo 'hackathon-tools' en GitHub; el post no trae el link.</div>
+<dl><dt>Por qué encaja</dt><dd>Recurso práctico para armar y presentar proyectos de hackatón, en línea con los hackatones que hace el usuario.</dd></dl>
+<div class="falta">⚠️ Falta: link, organizador, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DgVBDaxPh8Z/?jplx=cm11aWNtc3pybGN3" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, organizador, fecha_limite, fecha_evento, premios, requisitos, modalidad, costo">⚠️ 8 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-27" data-cat="claude_habilidades" data-arch="0" data-fl="" data-encaje="8" data-creado="2026-12-02" data-n="27" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★8<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/27/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🤖 Claude y habilidades · Anthropic · 2026-12-02 · <code>ig-27</code></div>
+<h2>Escuela de IA gratuita de Anthropic (24 cursos, con Claude 101 y AI Fluency)</h2>
+<div class="resumen">Post que promociona la escuela gratuita de IA de Anthropic, con 24 cursos y certificado por cada uno. Recomienda empezar por Claude 101, que funciona con el plan gratis, y seguir con AI Fluency, que también sirve para ChatGPT y Gemini.</div>
+<div class="det">
+<div class="paso">👉 Empezar por Claude 101 (13 clases, unas 2,5 horas) en academy.claude.com.</div>
+<dl><dt>Organizador</dt><dd>Anthropic</dd><dt>Costo</dt><dd>gratis</dd><dt>Por qué encaja</dt><dd>Formación gratuita y oficial sobre Claude, con certificados por curso; es de alta prioridad.</dd><dt>Link</dt><dd><a href="https://academy.claude.com" target="_blank" rel="noopener">https://academy.claude.com</a></dd></dl>
+<div class="falta">⚠️ Falta: fecha_limite, fecha_evento, premios, requisitos, modalidad</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://academy.claude.com" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://www.instagram.com/p/DgV-BSCIBjT/?img_index=2&amp;lqvp=MXh2bjZqaWR0cHU2Yg==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: fecha_limite, fecha_evento, premios, requisitos, modalidad">⚠️ 5 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-1-2" data-cat="becas_convocatorias" data-arch="0" data-fl="" data-encaje="6" data-creado="2026-11-30" data-n="1" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★6<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/1/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🎓 Becas y convocatorias · NVIDIA · 2026-11-30 · <code>ig-1-2</code></div>
+<h2>NVIDIA Generative AI LLMs (certificación)</h2>
+<div class="resumen">Certificación sobre el funcionamiento interno de modelos de lenguaje (según un carrusel de terceros).</div>
+<div class="det">
+<div class="paso">👉 Ver contenido y costo en la web de NVIDIA</div>
+<dl><dt>Organizador</dt><dd>NVIDIA</dd><dt>Por qué encaja</dt><dd>Cubre cómo funciona un LLM por dentro.</dd></dl>
+<div class="falta">⚠️ Falta: link, costo, requisitos, modalidad</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DgAgdAgpYlt/?avpt=amlpZGFyb2gyc3Js" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, costo, requisitos, modalidad">⚠️ 4 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-1-3" data-cat="becas_convocatorias" data-arch="0" data-fl="" data-encaje="6" data-creado="2026-11-30" data-n="1" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★6<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/1/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🎓 Becas y convocatorias · AWS · 2026-11-30 · <code>ig-1-3</code></div>
+<h2>AWS Certified AI Practitioner</h2>
+<div class="resumen">Certificación para hablar de IA en el trabajo, sin código (según un carrusel de terceros).</div>
+<div class="det">
+<div class="paso">👉 Ver contenido y costo en la web de AWS</div>
+<dl><dt>Organizador</dt><dd>AWS</dd><dt>Por qué encaja</dt><dd>Certificación de AWS sobre IA, sin código; útil para cloud.</dd></dl>
+<div class="falta">⚠️ Falta: link, costo, requisitos, modalidad</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DgAgdAgpYlt/?avpt=amlpZGFyb2gyc3Js" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, costo, requisitos, modalidad">⚠️ 4 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-1-4" data-cat="becas_convocatorias" data-arch="0" data-fl="" data-encaje="5" data-creado="2026-11-30" data-n="1" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★5<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/1/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🎓 Becas y convocatorias · Google · 2026-11-30 · <code>ig-1-4</code></div>
+<h2>Google Generative AI Leader (certificación)</h2>
+<div class="resumen">Certificación para liderar un proyecto de IA (según un carrusel de terceros).</div>
+<div class="det">
+<div class="paso">👉 Ver contenido y costo en la web de Google</div>
+<dl><dt>Organizador</dt><dd>Google</dd><dt>Por qué encaja</dt><dd>Orientada a liderar proyectos de IA, menos técnica.</dd></dl>
+<div class="falta">⚠️ Falta: link, costo, requisitos, modalidad</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DgAgdAgpYlt/?avpt=amlpZGFyb2gyc3Js" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, costo, requisitos, modalidad">⚠️ 4 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-1-5" data-cat="becas_convocatorias" data-arch="0" data-fl="" data-encaje="7" data-creado="2026-11-30" data-n="1" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★7<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/1/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🎓 Becas y convocatorias · Microsoft · 2026-11-30 · <code>ig-1-5</code></div>
+<h2>Azure AI Apps and Agents Developer (certificación)</h2>
+<div class="resumen">Certificación para construir y desplegar agentes de IA en Python (según un carrusel de terceros).</div>
+<div class="det">
+<div class="paso">👉 Ver contenido y costo en la web de Microsoft</div>
+<dl><dt>Organizador</dt><dd>Microsoft</dd><dt>Por qué encaja</dt><dd>Construir y desplegar agentes en Python; muy cercano a tu trabajo.</dd></dl>
+<div class="falta">⚠️ Falta: link, costo, requisitos, modalidad</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DgAgdAgpYlt/?avpt=amlpZGFyb2gyc3Js" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, costo, requisitos, modalidad">⚠️ 4 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-2-1" data-cat="hackatones" data-arch="0" data-fl="2026-12-04" data-encaje="8" data-creado="2026-11-30" data-n="2" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★8<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/2/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · Amazon · 2026-11-30 · <code>ig-2-1</code></div>
+<h2>Amazon Kiroween 2026</h2>
+<div><span class="marca urgente">⏰ cierra en 1 día(s) · 2026-12-04</span></div>
+<div class="resumen">Hackatón Kiroween de AWS/Kiro, online por Devpost, con US$100.000 en premios. El cierre de inscripción y entrega es el 4/12 a las 14:00 PT (≈ 19:00 hs de Argentina). Datos de listados de terceros; confirmar en la página oficial de AWS.</div>
+<div class="det">
+<div class="paso">👉 Cierra MAÑANA 4/12: decidir hoy si hay tiempo de presentar un proyecto; confirmar bases en el link oficial</div>
+<dl><dt>Organizador</dt><dd>Amazon</dd><dt>Fecha límite</dt><dd>2026-12-04</dd><dt>Fecha del evento</dt><dd>Cierre 4 dic 2026, 14:00 hs de California (PT). Jurado: 16 dic 2026 - 29 ene 2027 (según listados de terceros)</dd><dt>Modalidad</dt><dd>Online, vía Devpost (según listados de terceros)</dd><dt>Premios</dt><dd>Pool de US$100.000 (según listados de terceros)</dd><dt>Por qué encaja</dt><dd>Hackatón de Amazon con premios; hay que confirmar modalidad remota.</dd><dt>Link</dt><dd><a href="https://aws.amazon.com/startups/events/kiroween" target="_blank" rel="noopener">https://aws.amazon.com/startups/events/kiroween</a></dd></dl>
+<div class="falta">⚠️ Falta: requisitos, costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://aws.amazon.com/startups/events/kiroween" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://www.instagram.com/p/DfUPVwmAW1m/?img_index=4&amp;gwpx=MWpldWc4Ym13djI2NA==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: requisitos, costo">⚠️ 2 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-2-2" data-cat="hackatones" data-arch="0" data-fl="2026-12-22" data-encaje="8" data-creado="2026-11-30" data-n="2" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★8<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/2/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · Atlassian · 2026-11-30 · <code>ig-2-2</code></div>
+<h2>Atlassian Codegeist 2026</h2>
+<div><span class="marca ">⏰ cierra en 19 día(s) · 2026-12-22</span></div>
+<div class="resumen">Hackatón Codegeist 2026 de Atlassian, online en Devpost: hay que construir una app de Forge con contexto de los productos de Atlassian o Rovo. Cierre el 22/12 a las 12:00 PT. Fuente: publicación de la comunidad de desarrolladores de Atlassian y listado de Devpost.</div>
+<div class="det">
+<div class="paso">👉 Revisar bases en Devpost y definir una idea para Forge antes del 22/12</div>
+<dl><dt>Organizador</dt><dd>Atlassian</dd><dt>Fecha límite</dt><dd>2026-12-22</dd><dt>Fecha del evento</dt><dd>Cierre 22 dic 2026, 12:00 hs de California (PT). Jurado 5 ene - 3 feb 2027; ganadores 15 feb 2027 (esto último según un listado de terceros)</dd><dt>Modalidad</dt><dd>Online, vía Devpost</dd><dt>Premios</dt><dd>US$120.000 en premios, incluidos 24 premios extra de US$1.500 (según Devpost)</dd><dt>Requisitos</dt><dd>Construir una app en Forge (Atlassian) que use contexto de Jira, Confluence, Jira Service Management, Bitbucket, Teamwork Graph o Rovo</dd><dt>Por qué encaja</dt><dd>Hackatón de desarrollo sobre Atlassian, normalmente online; encaja con tu perfil.</dd><dt>Link</dt><dd><a href="https://codegeist2026.devpost.com/" target="_blank" rel="noopener">https://codegeist2026.devpost.com/</a></dd></dl>
+<div class="falta">⚠️ Falta: costo</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://codegeist2026.devpost.com/" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://www.instagram.com/p/DfUPVwmAW1m/?img_index=4&amp;gwpx=MWpldWc4Ym13djI2NA==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: costo">⚠️ 1 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-2-3" data-cat="hackatones" data-arch="0" data-fl="2027-02-28" data-encaje="10" data-creado="2026-11-30" data-n="2" data-elim="0">
+<div class="voto" title="Valoración con tu perfil (base 9 + 1 por repetirse en 2 publicaciones)">★10<small>de 10</small><small class="menc">×2 pubs</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/2/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · Microsoft · 2026-11-30 · <code>ig-2-3</code></div>
+<h2>Microsoft Imagine Cup 2027</h2>
+<div><span class="marca ">⏰ cierra en 87 día(s) · 2027-02-28</span></div>
+<div class="resumen">Competencia global de startups de Microsoft. El FAQ oficial indica que las aplicaciones cierran el 28/02/2027 (un listado de terceros daba el 8/01/2027, se descartó por no coincidir con el sitio oficial). Aparece en dos publicaciones.</div>
+<div class="det">
+<div class="paso">👉 Leer las reglas oficiales y armar el proyecto; aplicar antes del 28/02/2027</div>
+<dl><dt>Organizador</dt><dd>Microsoft</dd><dt>Fecha límite</dt><dd>2027-02-28</dd><dt>Fecha del evento</dt><dd>Cierre de aplicaciones 28 feb 2027 (según el FAQ oficial)</dd><dt>Modalidad</dt><dd>Online; se aplica por la plataforma Award Force</dd><dt>Requisitos</dt><dd>Según el FAQ oficial, los fundadores no necesitan ser estudiantes; revisar las reglas oficiales para el detalle</dd><dt>Por qué encaja</dt><dd>Competencia global de Microsoft para estudiantes de IA y tecnología; viene de tu perfil de estudiante y startups.</dd><dt>Link</dt><dd><a href="https://imaginecup.microsoft.com/" target="_blank" rel="noopener">https://imaginecup.microsoft.com/</a></dd></dl>
+<div class="falta">⚠️ Falta: costo, premios</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://imaginecup.microsoft.com/" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://www.instagram.com/p/DfUPVwmAW1m/?img_index=4&amp;gwpx=MWpldWc4Ym13djI2NA==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: costo, premios">⚠️ 2 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-5-1" data-cat="hackatones" data-arch="0" data-fl="" data-encaje="5" data-creado="2026-11-30" data-n="5" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★5<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/5/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">💻 Hackatones · AWS · 2026-11-30 · <code>ig-5-1</code></div>
+<h2>AWS MSP AI Hackathon</h2>
+<div class="resumen">Mencionado en una lista de hackatones 2026-27 (varios son de India). Los otros ítems de la lista (Central India 4.0, Build with Gemini Pune Metro, CodeEncoders India 2026) se omitieron por ser locales de India.</div>
+<div class="det">
+<div class="paso">👉 Buscar el link oficial</div>
+<dl><dt>Organizador</dt><dd>AWS</dd><dt>Por qué encaja</dt><dd>Hackatón de IA de AWS; sin datos de modalidad ni fechas.</dd></dl>
+<div class="falta">⚠️ Falta: link, fecha_limite, fecha_evento, requisitos, modalidad, costo, premios</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/reel/DgXjBlDTnM0/?hvrq=MTFvemU4dHR3eGxibg==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link, fecha_limite, fecha_evento, requisitos, modalidad, costo, premios">⚠️ 7 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-16-1" data-cat="herramientas" data-arch="0" data-fl="" data-encaje="7" data-creado="2026-12-02" data-n="16" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★7<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/16/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🛠️ Herramientas · 2026-12-02 · <code>ig-16-1</code></div>
+<h2>lablab.ai: hackatones de IA online y gratuitos</h2>
+<div class="resumen">Sitio con hackatones de IA online y gratuitos (según un carrusel).</div>
+<div class="det">
+<div class="paso">👉 Entrar al sitio y ver los hackatones activos</div>
+<dl><dt>Por qué encaja</dt><dd>Hackatones de IA online y gratis; ideal desde Tierra del Fuego.</dd></dl>
+<div class="falta">⚠️ Falta: link</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DfSUCI6oIkz/?img_index=4&amp;lqvp=MW15cTg0Y2d2NXFmNg==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link">⚠️ 1 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-16-2" data-cat="herramientas" data-arch="0" data-fl="" data-encaje="6" data-creado="2026-12-02" data-n="16" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★6<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/16/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🛠️ Herramientas · 2026-12-02 · <code>ig-16-2</code></div>
+<h2>Kaggle: competencias de ML con premios</h2>
+<div class="resumen">Competencias de machine learning con premios (según un carrusel).</div>
+<div class="det">
+<div class="paso">👉 Revisar competencias activas</div>
+<dl><dt>Por qué encaja</dt><dd>Competencias de ML online con premio en dinero.</dd></dl>
+<div class="falta">⚠️ Falta: link</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DfSUCI6oIkz/?img_index=4&amp;lqvp=MW15cTg0Y2d2NXFmNg==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link">⚠️ 1 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-16-3" data-cat="herramientas" data-arch="0" data-fl="" data-encaje="5" data-creado="2026-12-02" data-n="16" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★5<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/16/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🛠️ Herramientas · 2026-12-02 · <code>ig-16-3</code></div>
+<h2>TAIKAI: hackatones de empresas y universidades</h2>
+<div class="resumen">Plataforma de hackatones, muchos europeos (según un carrusel).</div>
+<div class="det">
+<div class="paso">👉 Revisar hackatones online activos</div>
+<dl><dt>Por qué encaja</dt><dd>Hackatones de empresas y universidades, muchos en Europa.</dd></dl>
+<div class="falta">⚠️ Falta: link</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DfSUCI6oIkz/?img_index=4&amp;lqvp=MW15cTg0Y2d2NXFmNg==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link">⚠️ 1 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-16-4" data-cat="herramientas" data-arch="0" data-fl="" data-encaje="3" data-creado="2026-12-02" data-n="16" data-elim="0">
+<div class="voto" title="Valoración con tu perfil">★3<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/16/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🛠️ Herramientas · 2026-12-02 · <code>ig-16-4</code></div>
+<h2>ETHGlobal, DoraHacks y Superteam Earn (hackatones y bounties web3)</h2>
+<div class="resumen">Sitios de hackatones y grants web3; ETHGlobal también tiene eventos presenciales (según un carrusel).</div>
+<div class="det">
+<div class="paso">👉 Solo mirar si te interesa web3</div>
+<dl><dt>Por qué encaja</dt><dd>Orientados a web3/cripto; poca relación con tu perfil.</dd></dl>
+<div class="falta">⚠️ Falta: link</div>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://www.instagram.com/p/DfSUCI6oIkz/?img_index=4&amp;lqvp=MW15cTg0Y2d2NXFmNg==" target="_blank" rel="noopener">↗ Publicación original</a><span class="meta" title="Falta: link">⚠️ 1 dato(s) faltante(s)</span><button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button></div>
+</div>
+</article>
+<article class="post" id="ig-11" data-cat="becas_convocatorias" data-arch="0" data-fl="2026-12-01" data-encaje="3" data-creado="2026-11-30" data-n="11" data-elim="1">
+<div class="voto" title="Valoración con tu perfil">★3<small>de 10</small></div>
+<img class="mini" loading="lazy" src="inbox_procesado/11/post.jpg" alt="" title="Ver captura">
+<div>
+<div class="meta">🎓 Becas y convocatorias · NASA (difundido por Fully Scholarships) · 2026-11-30 · <code>ig-11</code></div>
+<h2>NASA Open Science 101: curso gratuito con certificado</h2>
+<div><span class="marca">venció el 2026-12-01</span></div>
+<div class="resumen">Curso autoguiado gratuito de NASA (Open Science 101, unas 12 horas) con certificado, abierto a todo el mundo. El plazo para aplicar vence el 1 de diciembre de 2026, según el caption. Link de un agregador de becas, no del sitio de NASA; conviene verificarlo.</div>
+<div class="det">
+<div class="paso">👉 Aplicar antes del 1 de diciembre de 2026 si le sirve el tema; el plazo vence mañana.</div>
+<dl><dt>Organizador</dt><dd>NASA (difundido por Fully Scholarships)</dd><dt>Fecha límite</dt><dd>2026-12-01</dd><dt>Modalidad</dt><dd>Autoguiado, unas 12 horas</dd><dt>Costo</dt><dd>Gratuito, sin cuota de aplicación (según el post)</dd><dt>Premios</dt><dd>Certificado y badge digital de NASA al completar (según el post)</dd><dt>Requisitos</dt><dd>Abierto a todas las nacionalidades (según el post)</dd><dt>Por qué encaja</dt><dd>Formación gratuita de calidad, pero es de ciencia abierta y no de IA ni de emprendimiento.</dd><dt>Link</dt><dd><a href="https://fullyscholarships.com/nasa-free-online-course-2026/" target="_blank" rel="noopener">https://fullyscholarships.com/nasa-free-online-course-2026/</a></dd></dl>
+</div>
+<div class="abajo"><button class="ver" type="button">▾ Detalles</button><a href="https://fullyscholarships.com/nasa-free-online-course-2026/" target="_blank" rel="noopener">🔗 Abrir link</a><a href="https://www.instagram.com/p/DfpTb_mCsVP/?fqnt=MWhkcHc5d3BtNTdxYg==" target="_blank" rel="noopener">↗ Publicación original</a><button class="web" data-a="restaurar" type="button">↩️ Restaurar</button></div>
+</div>
+</article>
+</div>
+<div id="vacio" class="vacio">Nada por acá.</div>
+</main>
+<aside class="lado der"><h3>⏰ Cierran pronto</h3><a class="prox" href="#ig-2-1"><img src="inbox_procesado/2/post.jpg" alt=""><div><b>Amazon Kiroween 2026</b><span class="marca urgente">📝 Inscripción cierra en 1 día(s) · 2026-12-04</span><span class="evt">📅 Evento: Cierre 4 dic 2026, 14:00 hs de California (PT). Jurado: 16 dic 2026 - 29 ene 2027 (según listados de terceros)</span></div></a><a class="prox" href="#ig-2-2"><img src="inbox_procesado/2/post.jpg" alt=""><div><b>Atlassian Codegeist 2026</b><span class="marca ">📝 Inscripción cierra en 19 día(s) · 2026-12-22</span><span class="evt">📅 Evento: Cierre 22 dic 2026, 12:00 hs de California (PT). Jurado 5 ene - 3 feb 2027; ganadores 15 feb 2027 (esto último según un listado de terceros)</span></div></a><a class="prox" href="#ig-21"><img src="inbox_procesado/21/post.jpg" alt=""><div><b>QHACKS 2027: Hacker Applications (Queen's University)</b><span class="marca ">📝 Inscripción cierra en 22 día(s) · 2026-12-25</span></div></a><a class="prox" href="#ig-19"><img src="inbox_procesado/19/post.jpg" alt=""><div><b>YAI Singapore Youth AI Hackathon (temporada 26/27)</b><span class="marca ">📝 Inscripción cierra en 30 día(s) · 2027-01-02</span><span class="evt">📅 Evento: Desarrollo hasta el 9 de enero de 2027; demo final el 16 y 17 de enero de 2027</span></div></a><a class="prox" href="#ig-2-3"><img src="inbox_procesado/2/post.jpg" alt=""><div><b>Microsoft Imagine Cup 2027</b><span class="marca ">📝 Inscripción cierra en 87 día(s) · 2027-02-28</span><span class="evt">📅 Evento: Cierre de aplicaciones 28 feb 2027 (según el FAQ oficial)</span></div></a></aside>
+</div>
+<div id="visor"><img alt=""></div>
+<div id="toast"></div>
+<dialog id="ed"><form id="edf" method="dialog"><h3 id="edt"></h3><div class="f "><label>Título</label><input name="titulo" type="text"></div><div class="f"><label>Resumen</label><textarea name="resumen"></textarea></div><div class="f "><label>Link</label><input name="link" type="url"></div><div class="f "><label>Organizador</label><input name="organizador" type="text"></div><div class="f "><label>Fecha límite de inscripción</label><input name="fecha_limite" type="date"></div><div class="f "><label>Fecha del evento</label><input name="fecha_evento" type="text"></div><div class="f "><label>Costo</label><input name="costo" type="text"></div><div class="f "><label>Próximo paso</label><input name="proximo_paso" type="text"></div><div class="f"><label>Estado</label><select name="estado"><option value="nueva">nueva</option><option value="me_interesa">me interesa</option><option value="postulado">postulado</option><option value="descartada">descartada</option></select></div><div class="f"><label>Sección</label><select name="categoria"><option value="hackatones">Hackatones</option><option value="postulaciones_pyme">Postulaciones PyME</option><option value="becas_convocatorias">Becas y convocatorias</option><option value="eventos">Eventos</option><option value="claude_habilidades">Claude y habilidades</option><option value="conceptos">Conceptos</option><option value="herramientas">Herramientas</option><option value="otros">Otros</option></select></div><div class="f fn"><label>Mis notas</label><textarea name="notas" placeholder="Lo que quieras recordar…"></textarea></div><div class="bt"><button type="button" id="cancelar">Cancelar</button><button class="ok" type="submit">Guardar</button></div></form></dialog>
+<script type="application/json" id="meta">{"datos": {"ig-3": {"titulo": "20xVeinte HACK: ideas para la Ciudad (Buenos Aires)", "resumen": "Dossier en PDF de Drive (leído en el navegador integrado): hackatón cívico presencial de una tarde, sobre desafíos de la Ciudad de Buenos Aires. No es de IA ni remoto.", "link": "https://drive.google.com/file/d/1yAudsNu8lP5Or64ktAQfAJ406t53qYKX/view", "organizador": "20xVeinte (Ciudad de Buenos Aires)", "fecha_limite": null, "fecha_evento": "Domingo 6 de diciembre de 2026, 17 a 20:30 hs", "modalidad": "Presencial en Dársena Bar, Cabrera 4354 (CABA). Equipos de 3 a 4 personas, de 16 a 30 años; no hace falta programar; 70 minutos de trabajo y pitch de 90 segundos.", "costo": null, "premios": "Premios para los equipos ganadores y la idea ganadora se convierte en proyecto (según el dossier).", "requisitos": null, "encaje_razon": "Presencial en CABA de una sola tarde, sin viaje pago; no sirve desde Tierra del Fuego.", "proximo_paso": "descartar (presencial en Buenos Aires, sin viaje pago)", "notas": null, "estado": "descartada", "categoria": "hackatones", "encaje": 1, "menciones": 1, "faltantes": ["link", "fecha_limite", "requisitos", "costo"], "creado": "2026-11-30", "_img": null, "_post": "https://drive.google.com/file/d/1yAudsNu8lP5Or64ktAQfAJ406t53qYKX/view?fbclid=PAdGRzdgV51oNleHRuA2FlbQIxMQBwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwABp_yhHySgxyumuR3buvKZPy6KqM-L8uKNTzq-pDYD9HS3Bt-RfIB9WNz1T7h9_aem_M9xRwOCbc2mAeiqfZSzz9w&utm_source=ig&utm_medium=social&utm_content=link_in_bio"}, "ig-4": {"titulo": "Hackatones de big tech: Google, AWS, Netflix, Apple, Reddit (diciembre 2026)", "resumen": "Post que anuncia hackatones de Google, AWS, Netflix, Apple y Reddit, con pool de premios de más de US$100.000 y cierres en diciembre de 2026. El cierre exacto y los links no están en la publicación. Info de caption e imagen.", "link": null, "organizador": "Google, AWS, Netflix, Apple, Reddit", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": "Pool de premios de más de US$100.000 (según la imagen)", "requisitos": null, "encaje_razon": "Hackatones de empresas grandes en IA y desarrollo, prioridad alta del perfil.", "proximo_paso": "Pedir los links con el comentario HACKATHON y confirmar las fechas de cierre de diciembre 2026.", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 4, "menciones": 1, "faltantes": ["link", "fecha_limite", "fecha_evento", "requisitos", "modalidad", "costo"], "creado": "2026-11-30", "_img": "inbox_procesado/4/post.jpg", "_post": "https://www.instagram.com/p/DgSa4mLmnv8/?img_index=3&avpt=M3hkbXd3Nnhtc3Bs"}, "ig-6": {"titulo": "11 cursos gratuitos con certificado (11 horas)", "resumen": "Post con 11 cursos gratuitos con certificado que se hacen en unas 11 horas. Los links están detrás de un comentario y no se leyeron. Info de caption e imagen; el caption dice que son gratuitos.", "link": null, "organizador": null, "fecha_limite": null, "fecha_evento": null, "modalidad": "Online, autoguiado (según caption)", "costo": "Gratuito (según caption)", "premios": null, "requisitos": null, "encaje_razon": "Formación gratuita útil para el CV, aunque no es específicamente de IA.", "proximo_paso": "Comentar \"Certified\" para recibir los links y elegir los cursos de IA o cloud.", "notas": null, "estado": "nueva", "categoria": "becas_convocatorias", "encaje": 3, "menciones": 1, "faltantes": ["link", "organizador", "fecha_limite", "requisitos"], "creado": "2026-11-30", "_img": "inbox_procesado/6/post.jpg", "_post": "https://www.instagram.com/reel/DfZ6wM7uT91/?knvt=NjdpOG84azUxODN2"}, "ig-7": {"titulo": "Programa de formación en IA de Anthropic (grupo de enero 2027), con pago de US$60K según el post", "resumen": "Post de un tercero que promociona un programa de Anthropic con US$60K para aprender IA; las aplicaciones para el grupo de enero 2027 están abiertas, pero no hay fecha de cierre. El link se pide por comentario. Conviene validar los datos en la fuente oficial porque es un post de terceros.", "link": null, "organizador": "Anthropic (según el post; cuenta de terceros @decode.dani)", "fecha_limite": null, "fecha_evento": "Grupo de enero 2027", "modalidad": null, "costo": "Gratuito (el programa paga, según el post)", "premios": "US$60.000 (según el post)", "requisitos": "No se requiere experiencia previa en IA ni título (según el post)", "encaje_razon": "Formación en IA con mentores de Anthropic, muy alineada al perfil; falta confirmar que acepte residentes en Argentina.", "proximo_paso": "Verificar la convocatoria en el sitio oficial de Anthropic antes de pedir el link (comentar FELLOW).", "notas": null, "estado": "nueva", "categoria": "becas_convocatorias", "encaje": 8, "menciones": 1, "faltantes": ["link", "fecha_limite", "modalidad"], "creado": "2026-11-30", "_img": "inbox_procesado/7/post.jpg", "_post": "https://www.instagram.com/reel/Df6q3hwt_wi/?avpt=MXYzNHRxNGNweTNyag=="}, "ig-8": {"titulo": "Guía de estudio gratuita para el examen Claude Certified Architect (no oficial)", "resumen": "Guía de estudio gratuita, hecha por un fan y no por Anthropic, para el examen Claude Certified Architect (60 preguntas, 2 horas, aprobación con 720 de 1000). El examen está en acceso anticipado para empresas socias. El link se pide por comentario.", "link": null, "organizador": "Autor independiente (guía de fan, no de Anthropic)", "fecha_limite": null, "fecha_evento": null, "modalidad": "Examen de 60 preguntas en 2 horas; guía en web, PDF o ebook", "costo": "Guía gratuita; examen: gratis en acceso anticipado para socios, con US$99 anunciados luego (según el post)", "premios": null, "requisitos": "Orientado a quienes ya construyen con Claude (según el post)", "encaje_razon": "Recurso práctico sobre Claude, prioridad alta del perfil.", "proximo_paso": "Pedir el repo con el comentario CERTIFIED y confirmar en el sitio oficial de Anthropic si el examen está disponible.", "notas": null, "estado": "nueva", "categoria": "claude_habilidades", "encaje": 8, "menciones": 2, "faltantes": ["link", "fecha_limite", "fecha_evento"], "creado": "2026-11-30", "_img": "inbox_procesado/8/post.jpg", "_post": "https://www.instagram.com/reel/DfkuSysDh8y/?evlk=MWQyNmp1eGdyc3dyNQ=="}, "ig-9": {"titulo": "Bot que cambia el baile de un live de TikTok según regalos (Python, TikTokLive) y curso zerojsx", "resumen": "Publicación en español que promociona una ruta de automatizaciones con n8n, Python y FastAPI (zerojsx.com) y muestra un bot que reacciona a regalos de TikTok Live. No es una convocatoria; el costo del curso no figura en el post.", "link": "https://zerojsx.com", "organizador": "zerojsx (publicidad del curso)", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Es mayormente publicidad de un curso de automatización; la idea técnica es interesante pero sin convocatoria.", "proximo_paso": "Descartar, salvo que interese el ejemplo técnico de TikTokLive.", "notas": null, "estado": "nueva", "categoria": "herramientas", "encaje": 2, "menciones": 1, "faltantes": ["costo", "fecha_limite", "requisitos"], "creado": "2026-11-30", "_img": "inbox_procesado/9/post.jpg", "_post": "https://www.instagram.com/reel/DgQlLNghpbx/?jplx=ZGhoajNkYnFrMzF3"}, "ig-10": {"titulo": "Global AI Hackathon 2026 (Geek Room / Bifrost)", "resumen": "Imagen promocional de Geek Room y Bifrost para un hackatón global de IA 2026, con más de 2.500 participantes en 60 países (según la imagen). El caption solo dice \"Pov: You are not ready for this!\", así que no hay datos de fechas, links ni premios.", "link": null, "organizador": "Geek Room y Bifrost", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Hackatón global de IA, alineado al perfil; faltan fechas, modalidad y costo.", "proximo_paso": "Buscar en el sitio de Geek Room las fechas, las bases y si es remoto.", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 6, "menciones": 1, "faltantes": ["link", "fecha_limite", "fecha_evento", "requisitos", "modalidad", "costo", "premios"], "creado": "2026-11-30", "_img": "inbox_procesado/10/post.jpg", "_post": "https://www.instagram.com/p/DfosXoHkYhk/?img_index=3&dmpr=MWZieDFzOWswNzRmbw=="}, "ig-12": {"titulo": "14 fallas de seguridad típicas de apps de vibe coding y prompt para auditarlas", "resumen": "Lista de 14 chequeos de seguridad para apps hechas con vibe coding (accesos admin, precios editables, prompt injection, .env en Git, entre otros). Incluye un prompt de auditoría y la skill de seguridad de Cloudflare; el prompt se pide por comentario y no se leyó. Info de caption e imagen.", "link": null, "organizador": null, "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Ciberseguridad y apps con IA, tema cercano al perfil; no es una convocatoria.", "proximo_paso": "Pedir el prompt con el comentario PROMPT y revisar si aplica a las apps de AIDA o Tech del Fuego.", "notas": null, "estado": "nueva", "categoria": "herramientas", "encaje": 6, "menciones": 1, "faltantes": ["link", "costo", "fecha_limite"], "creado": "2026-11-30", "_img": "inbox_procesado/12/post.jpg", "_post": "https://www.instagram.com/reel/DgXj1XQggH_/?evlk=MTB3aTY3bDA0NnRpeA=="}, "ig-13": {"titulo": "DevEx Hackathon", "resumen": "Post con la imagen 'DevEx Hackathon: un desafío mundial'. No tiene caption, así que la información viene solo de la imagen. No trae fechas, premios ni link.", "link": null, "organizador": "DevEx", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Hackatón internacional, en línea con el interés en hackatones; la publicación no trae datos concretos para evaluarla.", "proximo_paso": "Buscar la convocatoria oficial de DevEx Hackathon y revisar fechas, premios y requisitos.", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 5, "menciones": 1, "faltantes": ["link", "fecha_limite", "fecha_evento", "premios", "requisitos", "modalidad", "costo"], "creado": "2026-12-02", "_img": "inbox_procesado/13/post.jpg", "_post": "https://www.instagram.com/p/DgbOn-yMHCA/?jplx=MWM0YXRmNjcwNzFuYg=="}, "ig-14": {"titulo": "Cómo funciona la aplicación a Y Combinator (video de un fundador con dos ingresos)", "resumen": "Reel de un fundador que entró dos veces a Y Combinator y explica cómo es la aplicación, desde el formulario hasta la respuesta el mismo día. El caption describe el tema; el video no se analizó cuadro por cuadro porque no hay archivo de video en la carpeta.", "link": null, "organizador": "Y Combinator", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Consejos de aplicación a aceleradoras, útiles si AIDA busca financiamiento; no es una convocatoria abierta.", "proximo_paso": "Ver el video completo y anotar los pasos de la aplicación si AIDA se postula.", "notas": null, "estado": "nueva", "categoria": "conceptos", "encaje": 5, "menciones": 1, "faltantes": ["link", "fecha_limite", "fecha_evento", "premios", "requisitos", "modalidad", "costo"], "creado": "2026-12-02", "_img": "inbox_procesado/14/post.jpg", "_post": "https://www.instagram.com/reel/DgbwO3_BfIo/?lqvp=d2s1cnhubXVveDI3"}, "ig-15": {"titulo": "Pedirle a Claude que argumente en contra de tu startup (4 etapas: idea, MVP, lanzamiento, escala)", "resumen": "Reel de un fundador que divide la creación de una startup en idea, MVP, lanzamiento y escala, y propone preguntas para hacerle a Claude en cada etapa. Caption y pantalla coinciden; no se analizó el video cuadro por cuadro.", "link": null, "organizador": null, "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Técnica práctica para usar Claude en la validación de ideas de emprendimiento, en línea con el interés en Claude.", "proximo_paso": "Probar el prompt de 'argumentar en contra' con una idea de AIDA o Tech del Fuego.", "notas": null, "estado": "nueva", "categoria": "claude_habilidades", "encaje": 8, "menciones": 1, "faltantes": ["link", "organizador", "fecha_limite", "fecha_evento", "premios", "requisitos", "modalidad", "costo"], "creado": "2026-12-02", "_img": "inbox_procesado/15/post.jpg", "_post": "https://www.instagram.com/reel/DgQVPivho5c/?lqvp=azJxZmRlZHpuaTY4"}, "ig-17": {"titulo": "Codex Community Hackathon: Fitness Edition (Kochi)", "resumen": "Hackatón presencial de Codex Community en Kochi, India, con temática de fitness y bienestar. Premios de créditos de OpenAI y ChatGPT Pro para los 3 primeros. El post pide registrarse por el link de la bio, que no aparece en el texto.", "link": null, "organizador": "Codex Community", "fecha_limite": null, "fecha_evento": "10 de diciembre de 2026, desde las 19:30", "modalidad": "Presencial, TinkerSpace (Kochi, India)", "costo": null, "premios": "US$1,750 en créditos de API de OpenAI y 3 meses de ChatGPT Pro para cada uno de los 3 primeros", "requisitos": null, "encaje_razon": "Solo presencial en India; no es viable desde Tierra del Fuego.", "proximo_paso": "descartar (presencial en Kochi, India, sin viaje pago)", "notas": null, "estado": "descartada", "categoria": "hackatones", "encaje": 1, "menciones": 1, "faltantes": ["link", "fecha_limite", "requisitos", "costo"], "creado": "2026-12-02", "_img": "inbox_procesado/17/post.jpg", "_post": "https://www.instagram.com/p/DgaPJdKyUbm/?avpt=d2RsMnBlaHVzYnJ5"}, "ig-18": {"titulo": "Infer-a-Thon: The Agentic AI Hackathon (Superlinked x Geek Room)", "resumen": "Hackatón online de 7 días, con dos pistas: agentes para negocios en India e ingeniería agéntica. La imagen dice 'Deadline Dec 5' sin aclarar si es el cierre de inscripción o el inicio; por eso fecha_limite queda vacía. Los premios no coinciden: el caption dice ₹1.5 lakh y la imagen US$1,500.", "link": "https://luma.com/f7ef30j2", "organizador": "Geek Room y Superlinked", "fecha_limite": null, "fecha_evento": "5 al 11 de diciembre de 2026", "modalidad": "100% en línea, equipos de 1 a 4 personas", "costo": null, "premios": "Más de ₹1,50,000 según el caption; la imagen dice US$1,500 (verificar moneda)", "requisitos": null, "encaje_razon": "Hackatón en línea de IA agéntica con equipos de hasta 4; encaja con el interés en hackatones y agentes.", "proximo_paso": "Revisar las bases en el link de Luma y registrar el equipo antes del inicio del 5 de diciembre.", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 8, "menciones": 1, "faltantes": ["fecha_limite", "requisitos", "costo"], "creado": "2026-12-02", "_img": "inbox_procesado/18/post.jpg", "_post": "https://www.instagram.com/p/DfsSNeFS68c/?dmpr=MXBscGtmYnBha3pmNQ=="}, "ig-19": {"titulo": "YAI Singapore Youth AI Hackathon (temporada 26/27)", "resumen": "Hackatón de IA para jóvenes de 7 a 24 años, con temas como arte con IA, robótica, IA para el bien común y agentes. Se puede construir en línea y presentar en línea desde el extranjero. Premios por S$35,550.", "link": "https://yai.sg/register/", "organizador": "YAI Singapore (con PCBWay)", "fecha_limite": "2027-01-02", "fecha_evento": "Desarrollo hasta el 9 de enero de 2027; demo final el 16 y 17 de enero de 2027", "modalidad": "En línea, o presentación en línea desde el extranjero; finales en Singapur", "costo": null, "premios": "S$35,550 en premios", "requisitos": "Equipos de 1 a 4 personas; participantes de 7 a 24 años (categoría universitaria 18 a 24)", "encaje_razon": "Hackatón de IA en línea para la categoría universitaria; permite cualquier herramienta de IA. Requiere equipo.", "proximo_paso": "Armar equipo y registrarse antes del 2 de enero de 2027.", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 7, "menciones": 1, "faltantes": ["costo"], "creado": "2026-12-02", "_img": "inbox_procesado/19/post.jpg", "_post": "https://www.instagram.com/p/Df9T2yuiXLT/?gwpx=azdzOHIzdXNscmho"}, "ig-20": {"titulo": "Curso gratuito de Harvard para crear videojuegos 2D", "resumen": "Post de un medio sobre un curso gratuito de Harvard para crear juegos 2D, con ejemplos de Mario y Zelda. El caption pide consultar en los comentarios para acceder al curso, así que el link no está en la publicación.", "link": null, "organizador": "Harvard", "fecha_limite": null, "fecha_evento": null, "modalidad": "Online, a ritmo propio", "costo": "gratis", "premios": null, "requisitos": null, "encaje_razon": "Formación gratuita, pero sobre desarrollo de videojuegos, fuera de los intereses declarados.", "proximo_paso": "Descartar salvo interés personal; el link se pide en los comentarios.", "notas": null, "estado": "nueva", "categoria": "becas_convocatorias", "encaje": 3, "menciones": 1, "faltantes": ["link", "fecha_limite", "fecha_evento", "premios", "requisitos"], "creado": "2026-12-02", "_img": "inbox_procesado/20/post.jpg", "_post": "https://www.instagram.com/p/DgbZk39FQM4/?knvt=cGl4b2V4cDBuN3cx"}, "ig-21": {"titulo": "QHACKS 2027: Hacker Applications (Queen's University)", "resumen": "Convocatoria de postulación de hackers para QHACKS 2027, el hackatón de Queen's University en Ontario, Canadá. El caption dice que cierra el 25 de diciembre; el año 2026 es inferido del nombre QHACKS 2027. El link está en la bio y no aparece en el texto.", "link": null, "organizador": "Queen's University (QHACKS)", "fecha_limite": "2026-12-25", "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Postulación a hackatón de universidad canadiense; probablemente presencial, hay que confirmar si cubren viaje.", "proximo_paso": "Confirmar modalidad y si cubren viaje antes de postular", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 3, "menciones": 1, "faltantes": ["link", "fecha_evento", "premios", "requisitos", "modalidad", "costo"], "creado": "2026-12-02", "_img": "inbox_procesado/21/post.jpg", "_post": "https://www.instagram.com/p/DgYhlitFc7v/?img_index=2&avpt=Y3hzZ3pldmpzOTdn"}, "ig-22": {"titulo": "6 certificaciones que valen la pena (carrusel de un creador)", "resumen": "Carrusel que dice que hay 6 certificaciones que valen la pena, con la imagen de un certificado de CS50 de Harvard como ejemplo. Las 6 no están nombradas en el texto: el caption pide comentar 'Courses' para recibirlas por DM.", "link": null, "organizador": null, "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Consejos generales de certificaciones sin una oportunidad concreta; el listado completo no está en el post.", "proximo_paso": "Descartar, o pedir el listado si hace falta. El caption lo entrega por DM.", "notas": null, "estado": "nueva", "categoria": "otros", "encaje": 2, "menciones": 1, "faltantes": ["link", "organizador", "fecha_limite", "fecha_evento", "premios", "requisitos", "modalidad", "costo"], "creado": "2026-12-02", "_img": "inbox_procesado/22/post.jpg", "_post": "https://www.instagram.com/p/Df7HoVGjMB9/?img_index=4&hvrq=a2s1eTduMml3aDJn"}, "ig-23": {"titulo": "BA Desarrolla Videojuegos (segunda edición)", "resumen": "Convocatoria del Gobierno porteño para proyectos de videojuegos, con aportes no reembolsables en dos líneas. La presentación por TAD era hasta el 25 de noviembre, así que ya venció. Solo aplica a desarrolladores con sede en CABA.", "link": "https://buenosaires.gob.ar/desarrolloeconomico/industrias-creativas/ba-desarrolla-videojuegos", "organizador": "Gobierno de la Ciudad de Buenos Aires, Ministerio de Desarrollo Económico (BA in Game)", "fecha_limite": "2026-11-25", "fecha_evento": null, "modalidad": null, "costo": null, "premios": "Aportes no reembolsables: línea Demo hasta $10 millones (también para desarrolladores individuales); línea Alto Impacto hasta $600 millones (empresas con al menos dos juegos publicados y cofinanciamiento)", "requisitos": "Desarrolladores, equipos y empresas con sede en la Ciudad de Buenos Aires", "encaje_razon": "Requiere sede en CABA y ya cerró; no aplica a Tierra del Fuego.", "proximo_paso": "Descartar: la presentación cerró el 25/11 y pide sede en la Ciudad.", "notas": null, "estado": "nueva", "categoria": "postulaciones_pyme", "encaje": 3, "menciones": 1, "faltantes": ["fecha_evento", "modalidad", "costo"], "creado": "2026-12-02", "_img": "inbox_procesado/23/post.jpg", "_post": "https://www.instagram.com/p/DfnZgqem--G/?img_index=2&hvrq=c3h6Mzk4d3BiMjZy"}, "ig-26": {"titulo": "Hackathon-Tools: repositorio de GitHub con herramientas para hackatones", "resumen": "Reel que recomienda un repositorio de GitHub con herramientas para hackatones, con más de 500 estrellas según el caption. Se ve la página del repo en la pantalla. El link se envía por DM a quien comente LINK.", "link": null, "organizador": null, "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Recurso práctico para armar y presentar proyectos de hackatón, en línea con los hackatones que hace el usuario.", "proximo_paso": "Buscar el repo 'hackathon-tools' en GitHub; el post no trae el link.", "notas": null, "estado": "nueva", "categoria": "herramientas", "encaje": 6, "menciones": 1, "faltantes": ["link", "organizador", "fecha_limite", "fecha_evento", "premios", "requisitos", "modalidad", "costo"], "creado": "2026-12-02", "_img": "inbox_procesado/26/post.jpg", "_post": "https://www.instagram.com/reel/DgVBDaxPh8Z/?jplx=cm11aWNtc3pybGN3"}, "ig-27": {"titulo": "Escuela de IA gratuita de Anthropic (24 cursos, con Claude 101 y AI Fluency)", "resumen": "Post que promociona la escuela gratuita de IA de Anthropic, con 24 cursos y certificado por cada uno. Recomienda empezar por Claude 101, que funciona con el plan gratis, y seguir con AI Fluency, que también sirve para ChatGPT y Gemini.", "link": "https://academy.claude.com", "organizador": "Anthropic", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": "gratis", "premios": null, "requisitos": null, "encaje_razon": "Formación gratuita y oficial sobre Claude, con certificados por curso; es de alta prioridad.", "proximo_paso": "Empezar por Claude 101 (13 clases, unas 2,5 horas) en academy.claude.com.", "notas": null, "estado": "nueva", "categoria": "claude_habilidades", "encaje": 8, "menciones": 1, "faltantes": ["fecha_limite", "fecha_evento", "premios", "requisitos", "modalidad"], "creado": "2026-12-02", "_img": "inbox_procesado/27/post.jpg", "_post": "https://www.instagram.com/p/DgV-BSCIBjT/?img_index=2&lqvp=MXh2bjZqaWR0cHU2Yg=="}, "ig-1-2": {"titulo": "NVIDIA Generative AI LLMs (certificación)", "resumen": "Certificación sobre el funcionamiento interno de modelos de lenguaje (según un carrusel de terceros).", "link": null, "organizador": "NVIDIA", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Cubre cómo funciona un LLM por dentro.", "proximo_paso": "Ver contenido y costo en la web de NVIDIA", "notas": null, "estado": "nueva", "categoria": "becas_convocatorias", "encaje": 6, "menciones": 1, "faltantes": ["link", "costo", "requisitos", "modalidad"], "creado": "2026-11-30", "_img": "inbox_procesado/1/post.jpg", "_post": "https://www.instagram.com/reel/DgAgdAgpYlt/?avpt=amlpZGFyb2gyc3Js"}, "ig-1-3": {"titulo": "AWS Certified AI Practitioner", "resumen": "Certificación para hablar de IA en el trabajo, sin código (según un carrusel de terceros).", "link": null, "organizador": "AWS", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Certificación de AWS sobre IA, sin código; útil para cloud.", "proximo_paso": "Ver contenido y costo en la web de AWS", "notas": null, "estado": "nueva", "categoria": "becas_convocatorias", "encaje": 6, "menciones": 1, "faltantes": ["link", "costo", "requisitos", "modalidad"], "creado": "2026-11-30", "_img": "inbox_procesado/1/post.jpg", "_post": "https://www.instagram.com/reel/DgAgdAgpYlt/?avpt=amlpZGFyb2gyc3Js"}, "ig-1-4": {"titulo": "Google Generative AI Leader (certificación)", "resumen": "Certificación para liderar un proyecto de IA (según un carrusel de terceros).", "link": null, "organizador": "Google", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Orientada a liderar proyectos de IA, menos técnica.", "proximo_paso": "Ver contenido y costo en la web de Google", "notas": null, "estado": "nueva", "categoria": "becas_convocatorias", "encaje": 5, "menciones": 1, "faltantes": ["link", "costo", "requisitos", "modalidad"], "creado": "2026-11-30", "_img": "inbox_procesado/1/post.jpg", "_post": "https://www.instagram.com/reel/DgAgdAgpYlt/?avpt=amlpZGFyb2gyc3Js"}, "ig-1-5": {"titulo": "Azure AI Apps and Agents Developer (certificación)", "resumen": "Certificación para construir y desplegar agentes de IA en Python (según un carrusel de terceros).", "link": null, "organizador": "Microsoft", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Construir y desplegar agentes en Python; muy cercano a tu trabajo.", "proximo_paso": "Ver contenido y costo en la web de Microsoft", "notas": null, "estado": "nueva", "categoria": "becas_convocatorias", "encaje": 7, "menciones": 1, "faltantes": ["link", "costo", "requisitos", "modalidad"], "creado": "2026-11-30", "_img": "inbox_procesado/1/post.jpg", "_post": "https://www.instagram.com/reel/DgAgdAgpYlt/?avpt=amlpZGFyb2gyc3Js"}, "ig-2-1": {"titulo": "Amazon Kiroween 2026", "resumen": "Hackatón Kiroween de AWS/Kiro, online por Devpost, con US$100.000 en premios. El cierre de inscripción y entrega es el 4/12 a las 14:00 PT (≈ 19:00 hs de Argentina). Datos de listados de terceros; confirmar en la página oficial de AWS.", "link": "https://aws.amazon.com/startups/events/kiroween", "organizador": "Amazon", "fecha_limite": "2026-12-04", "fecha_evento": "Cierre 4 dic 2026, 14:00 hs de California (PT). Jurado: 16 dic 2026 - 29 ene 2027 (según listados de terceros)", "modalidad": "Online, vía Devpost (según listados de terceros)", "costo": null, "premios": "Pool de US$100.000 (según listados de terceros)", "requisitos": null, "encaje_razon": "Hackatón de Amazon con premios; hay que confirmar modalidad remota.", "proximo_paso": "Cierra MAÑANA 4/12: decidir hoy si hay tiempo de presentar un proyecto; confirmar bases en el link oficial", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 8, "menciones": 1, "faltantes": ["requisitos", "costo"], "creado": "2026-11-30", "_img": "inbox_procesado/2/post.jpg", "_post": "https://www.instagram.com/p/DfUPVwmAW1m/?img_index=4&gwpx=MWpldWc4Ym13djI2NA=="}, "ig-2-2": {"titulo": "Atlassian Codegeist 2026", "resumen": "Hackatón Codegeist 2026 de Atlassian, online en Devpost: hay que construir una app de Forge con contexto de los productos de Atlassian o Rovo. Cierre el 22/12 a las 12:00 PT. Fuente: publicación de la comunidad de desarrolladores de Atlassian y listado de Devpost.", "link": "https://codegeist2026.devpost.com/", "organizador": "Atlassian", "fecha_limite": "2026-12-22", "fecha_evento": "Cierre 22 dic 2026, 12:00 hs de California (PT). Jurado 5 ene - 3 feb 2027; ganadores 15 feb 2027 (esto último según un listado de terceros)", "modalidad": "Online, vía Devpost", "costo": null, "premios": "US$120.000 en premios, incluidos 24 premios extra de US$1.500 (según Devpost)", "requisitos": "Construir una app en Forge (Atlassian) que use contexto de Jira, Confluence, Jira Service Management, Bitbucket, Teamwork Graph o Rovo", "encaje_razon": "Hackatón de desarrollo sobre Atlassian, normalmente online; encaja con tu perfil.", "proximo_paso": "Revisar bases en Devpost y definir una idea para Forge antes del 22/12", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 8, "menciones": 1, "faltantes": ["costo"], "creado": "2026-11-30", "_img": "inbox_procesado/2/post.jpg", "_post": "https://www.instagram.com/p/DfUPVwmAW1m/?img_index=4&gwpx=MWpldWc4Ym13djI2NA=="}, "ig-2-3": {"titulo": "Microsoft Imagine Cup 2027", "resumen": "Competencia global de startups de Microsoft. El FAQ oficial indica que las aplicaciones cierran el 28/02/2027 (un listado de terceros daba el 8/01/2027, se descartó por no coincidir con el sitio oficial). Aparece en dos publicaciones.", "link": "https://imaginecup.microsoft.com/", "organizador": "Microsoft", "fecha_limite": "2027-02-28", "fecha_evento": "Cierre de aplicaciones 28 feb 2027 (según el FAQ oficial)", "modalidad": "Online; se aplica por la plataforma Award Force", "costo": null, "premios": null, "requisitos": "Según el FAQ oficial, los fundadores no necesitan ser estudiantes; revisar las reglas oficiales para el detalle", "encaje_razon": "Competencia global de Microsoft para estudiantes de IA y tecnología; viene de tu perfil de estudiante y startups.", "proximo_paso": "Leer las reglas oficiales y armar el proyecto; aplicar antes del 28/02/2027", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 9, "menciones": 2, "faltantes": ["costo", "premios"], "creado": "2026-11-30", "_img": "inbox_procesado/2/post.jpg", "_post": "https://www.instagram.com/p/DfUPVwmAW1m/?img_index=4&gwpx=MWpldWc4Ym13djI2NA=="}, "ig-5-1": {"titulo": "AWS MSP AI Hackathon", "resumen": "Mencionado en una lista de hackatones 2026-27 (varios son de India). Los otros ítems de la lista (Central India 4.0, Build with Gemini Pune Metro, CodeEncoders India 2026) se omitieron por ser locales de India.", "link": null, "organizador": "AWS", "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Hackatón de IA de AWS; sin datos de modalidad ni fechas.", "proximo_paso": "Buscar el link oficial", "notas": null, "estado": "nueva", "categoria": "hackatones", "encaje": 5, "menciones": 1, "faltantes": ["link", "fecha_limite", "fecha_evento", "requisitos", "modalidad", "costo", "premios"], "creado": "2026-11-30", "_img": "inbox_procesado/5/post.jpg", "_post": "https://www.instagram.com/reel/DgXjBlDTnM0/?hvrq=MTFvemU4dHR3eGxibg=="}, "ig-16-1": {"titulo": "lablab.ai: hackatones de IA online y gratuitos", "resumen": "Sitio con hackatones de IA online y gratuitos (según un carrusel).", "link": null, "organizador": null, "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Hackatones de IA online y gratis; ideal desde Tierra del Fuego.", "proximo_paso": "Entrar al sitio y ver los hackatones activos", "notas": null, "estado": "nueva", "categoria": "herramientas", "encaje": 7, "menciones": 1, "faltantes": ["link"], "creado": "2026-12-02", "_img": "inbox_procesado/16/post.jpg", "_post": "https://www.instagram.com/p/DfSUCI6oIkz/?img_index=4&lqvp=MW15cTg0Y2d2NXFmNg=="}, "ig-16-2": {"titulo": "Kaggle: competencias de ML con premios", "resumen": "Competencias de machine learning con premios (según un carrusel).", "link": null, "organizador": null, "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Competencias de ML online con premio en dinero.", "proximo_paso": "Revisar competencias activas", "notas": null, "estado": "nueva", "categoria": "herramientas", "encaje": 6, "menciones": 1, "faltantes": ["link"], "creado": "2026-12-02", "_img": "inbox_procesado/16/post.jpg", "_post": "https://www.instagram.com/p/DfSUCI6oIkz/?img_index=4&lqvp=MW15cTg0Y2d2NXFmNg=="}, "ig-16-3": {"titulo": "TAIKAI: hackatones de empresas y universidades", "resumen": "Plataforma de hackatones, muchos europeos (según un carrusel).", "link": null, "organizador": null, "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Hackatones de empresas y universidades, muchos en Europa.", "proximo_paso": "Revisar hackatones online activos", "notas": null, "estado": "nueva", "categoria": "herramientas", "encaje": 5, "menciones": 1, "faltantes": ["link"], "creado": "2026-12-02", "_img": "inbox_procesado/16/post.jpg", "_post": "https://www.instagram.com/p/DfSUCI6oIkz/?img_index=4&lqvp=MW15cTg0Y2d2NXFmNg=="}, "ig-16-4": {"titulo": "ETHGlobal, DoraHacks y Superteam Earn (hackatones y bounties web3)", "resumen": "Sitios de hackatones y grants web3; ETHGlobal también tiene eventos presenciales (según un carrusel).", "link": null, "organizador": null, "fecha_limite": null, "fecha_evento": null, "modalidad": null, "costo": null, "premios": null, "requisitos": null, "encaje_razon": "Orientados a web3/cripto; poca relación con tu perfil.", "proximo_paso": "Solo mirar si te interesa web3", "notas": null, "estado": "nueva", "categoria": "herramientas", "encaje": 3, "menciones": 1, "faltantes": ["link"], "creado": "2026-12-02", "_img": "inbox_procesado/16/post.jpg", "_post": "https://www.instagram.com/p/DfSUCI6oIkz/?img_index=4&lqvp=MW15cTg0Y2d2NXFmNg=="}, "ig-11": {"titulo": "NASA Open Science 101: curso gratuito con certificado", "resumen": "Curso autoguiado gratuito de NASA (Open Science 101, unas 12 horas) con certificado, abierto a todo el mundo. El plazo para aplicar vence el 1 de diciembre de 2026, según el caption. Link de un agregador de becas, no del sitio de NASA; conviene verificarlo.", "link": "https://fullyscholarships.com/nasa-free-online-course-2026/", "organizador": "NASA (difundido por Fully Scholarships)", "fecha_limite": "2026-12-01", "fecha_evento": null, "modalidad": "Autoguiado, unas 12 horas", "costo": "Gratuito, sin cuota de aplicación (según el post)", "premios": "Certificado y badge digital de NASA al completar (según el post)", "requisitos": "Abierto a todas las nacionalidades (según el post)", "encaje_razon": "Formación gratuita de calidad, pero es de ciencia abierta y no de IA ni de emprendimiento.", "proximo_paso": "Aplicar antes del 1 de diciembre de 2026 si le sirve el tema; el plazo vence mañana.", "notas": null, "estado": "nueva", "categoria": "becas_convocatorias", "encaje": 3, "menciones": null, "faltantes": [], "creado": "2026-11-30", "_img": "inbox_procesado/11/post.jpg", "_post": "https://www.instagram.com/p/DfpTb_mCsVP/?fqnt=MWhkcHc5d3BtNTdxYg=="}}, "elim": ["ig-11"], "worker": "https://revisor-worker.sant-laburen-tec.workers.dev", "iconos": {"hackatones": "💻", "postulaciones_pyme": "🏢", "becas_convocatorias": "🎓", "eventos": "📅", "claude_habilidades": "🤖", "conceptos": "💡", "herramientas": "🛠️", "otros": "📌"}, "etiq": {"hackatones": "Hackatones", "postulaciones_pyme": "Postulaciones PyME", "becas_convocatorias": "Becas y convocatorias", "eventos": "Eventos", "claude_habilidades": "Claude y habilidades", "conceptos": "Conceptos", "herramientas": "Herramientas", "otros": "Otros"}, "filas": [["organizador", "Organizador"], ["fecha_limite", "Fecha límite"], ["fecha_evento", "Fecha del evento"], ["modalidad", "Modalidad"], ["costo", "Costo"], ["premios", "Premios"], ["requisitos", "Requisitos"], ["encaje_razon", "Por qué encaja"], ["link", "Link"]]}</script>
+<script>
+const META=JSON.parse(document.getElementById('meta').textContent);
+const DATOS=META.datos, WORKER=META.worker, ELIM=new Set(META.elim);
+const HOY=new Date().toLocaleDateString('en-CA');
+const posts=[...document.querySelectorAll('.post')];
+const cont=document.getElementById('feed');
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let filtro='activas';
+
+function coincide(p,f){
+  const d=p.dataset;
+  if(f==='papelera') return d.elim==='1';
+  if(d.elim==='1') return false;
+  if(f==='archivo') return d.arch==='1';
+  if(d.arch!=='0') return false;
+  if(f==='plazo') return !!d.fl;
+  if(f.startsWith('cat:')) return d.cat===f.slice(4);
+  return true;
+}
+function contar(){
+  document.querySelectorAll('.filtro').forEach(b=>{
+    const n=posts.filter(p=>coincide(p,b.dataset.f)).length;
+    b.lastElementChild.textContent=n;
+    if(b.dataset.f==='papelera') b.style.display=(n||filtro==='papelera')?'':'none';
+  });
+}
+function aplicar(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  let n=0;
+  posts.forEach(p=>{
+    let ok=coincide(p,filtro);
+    if(ok && q) ok=p.textContent.toLowerCase().includes(q);
+    p.classList.toggle('oculto',!ok); if(ok) n++;
+  });
+  document.getElementById('vacio').style.display=n?'none':'block';
+}
+function ordenar(){
+  const m=document.getElementById('orden').value;
+  const clave=p=>p.dataset.creado+p.dataset.n.padStart(6,'0');
+  const k={
+    recientes:(a,b)=>clave(b).localeCompare(clave(a)),
+    cierre:(a,b)=>(a.dataset.fl||'9999').localeCompare(b.dataset.fl||'9999'),
+    encaje:(a,b)=>b.dataset.encaje-a.dataset.encaje
+  }[m];
+  posts.slice().sort(k).forEach(p=>cont.appendChild(p));
+}
+function elegir(f){
+  document.querySelectorAll('.filtro').forEach(x=>x.classList.toggle('on',x.dataset.f===f));
+  filtro=f;
+  if(f==='plazo'){document.getElementById('orden').value='cierre';ordenar();}
+  aplicar(); window.scrollTo(0,0);
+}
+function refrescar(){ordenar();contar();aplicar();}
+
+/* ---------- dibujar una publicación (la misma estructura que genera el servidor) ---------- */
+const puntaje=it=>Math.min(10,(it.encaje||0)+Math.max(it.menciones||1,1)-1);
+function marcaPlazo(fl){
+  const d=Math.round((Date.parse(fl)-Date.parse(HOY))/864e5);
+  if(d<0) return '<span class="marca">venció el '+E(fl)+'</span>';
+  const c=d<=3?'urgente':d<=10?'pronto':'';
+  return '<span class="marca '+c+'">⏰ '+(d===0?'cierra hoy':'cierra en '+d+' día(s)')+' · '+E(fl)+'</span>';
+}
+function pintar(id){
+  const it=DATOS[id], p=document.getElementById(id); if(!it||!p) return;
+  const cat=it.categoria||'otros', fl=it.fecha_limite||'', ic=META.iconos[cat]||'📌';
+  const elim=ELIM.has(id), menc=Math.max(it.menciones||1,1);
+  const arch=it.estado==='descartada'||(fl&&fl<HOY);
+  Object.assign(p.dataset,{cat:cat,fl:fl,arch:arch?'1':'0',encaje:puntaje(it),elim:elim?'1':'0'});
+  const marcas=[];
+  if(fl) marcas.push(marcaPlazo(fl));
+  if(it.estado&&it.estado!=='nueva') marcas.push('<span class="marca">'+E(it.estado.replace('_',' '))+'</span>');
+  const mini=it._img?'<img class="mini" loading="lazy" src="'+E(it._img)+'" alt="" title="Ver captura">':'<div class="mini ico">'+ic+'</div>';
+  const filas=META.filas.filter(f=>it[f[0]]).map(f=>'<dt>'+f[1]+'</dt><dd>'+(f[0]==='link'?'<a href="'+E(it.link)+'" target="_blank" rel="noopener">'+E(it.link)+'</a>':E(it[f[0]]))+'</dd>').join('');
+  const falt=it.faltantes||[];
+  const acc=['<button class="ver" type="button">'+(p.classList.contains('abierto')?'▴ Menos':'▾ Detalles')+'</button>'];
+  if(it.link) acc.push('<a href="'+E(it.link)+'" target="_blank" rel="noopener">🔗 Abrir link</a>');
+  if(it._post) acc.push('<a href="'+E(it._post)+'" target="_blank" rel="noopener">↗ Publicación original</a>');
+  if(falt.length) acc.push('<span class="meta">⚠️ '+falt.length+' dato(s) faltante(s)</span>');
+  if(WORKER) acc.push(elim?'<button class="web" data-a="restaurar" type="button">↩️ Restaurar</button>':
+    '<button class="web" data-a="nota" type="button">📝 Nota</button><button class="web" data-a="editar" type="button">✏️ Editar</button><button class="web" data-a="eliminar" type="button">🗑️ Eliminar</button>');
+  p.innerHTML='<div class="voto">★'+puntaje(it)+'<small>de 10</small>'+(menc>1?'<small class="menc">×'+menc+' pubs</small>':'')+'</div>'+mini+
+    '<div><div class="meta">'+ic+' '+E(META.etiq[cat]||cat)+(it.organizador?' · '+E(it.organizador):'')+' · '+E(it.creado||'')+' · <code>'+E(id)+'</code></div>'+
+    '<h2>'+E(it.titulo||'(sin título)')+'</h2>'+(marcas.length?'<div>'+marcas.join('')+'</div>':'')+
+    (it.resumen?'<div class="resumen">'+E(it.resumen)+'</div>':'')+
+    '<div class="det">'+(it.notas?'<div class="nota">📝 '+E(it.notas)+'</div>':'')+(it.proximo_paso?'<div class="paso">👉 '+E(it.proximo_paso)+'</div>':'')+
+    (filas?'<dl>'+filas+'</dl>':'')+(falt.length?'<div class="falta">⚠️ Falta: '+E(falt.join(', '))+'</div>':'')+'</div>'+
+    '<div class="abajo">'+acc.join('')+'</div></div>';
+}
+
+/* ---------- cambios guardados en el Worker ---------- */
+let TOKEN=localStorage.getItem('rv_token')||'';
+const hash=location.hash.match(/[#&]t=([\w-]+)/);
+if(hash){TOKEN=hash[1];localStorage.setItem('rv_token',TOKEN);history.replaceState(null,'',location.pathname+location.search);}
+async function api(ruta,cuerpo){
+  if(!TOKEN){
+    const t=prompt('Pegá tu clave de acceso (el bot te manda el enlace con /web):');
+    if(!t) throw new Error('Sin clave de acceso');
+    TOKEN=t.trim(); localStorage.setItem('rv_token',TOKEN);
+  }
+  const r=await fetch(WORKER+ruta,{method:cuerpo?'POST':'GET',headers:Object.assign({Authorization:'Bearer '+TOKEN},cuerpo?{'content-type':'application/json'}:{}),body:cuerpo?JSON.stringify(cuerpo):undefined});
+  if(r.status===401){localStorage.removeItem('rv_token');TOKEN='';throw new Error('Clave incorrecta, probá de nuevo');}
+  if(!r.ok) throw new Error('No se pudo guardar (error '+r.status+')');
+  return r.json();
+}
+const ESTADO_ACCION={interesa:'me_interesa',postulado:'postulado',descartar:'descartada'};
+function aplicarCambio(c){
+  const id=DATOS[c.ficha_id]?c.ficha_id:DATOS['ig-'+c.ficha_id]?'ig-'+c.ficha_id:null;
+  if(!id) return;
+  const it=DATOS[id];
+  if(c.accion==='eliminar') ELIM.add(id);
+  else if(c.accion==='restaurar'){ELIM.delete(id);if(it.estado==='descartada') it.estado='nueva';}
+  else if(c.accion==='editar'){for(const k in c.datos) it[k]=c.datos[k]===''?null:c.datos[k];}
+  else if(ESTADO_ACCION[c.accion]) it.estado=ESTADO_ACCION[c.accion];
+  pintar(id);
+}
+async function cargarCambios(){
+  if(!WORKER||!TOKEN) return;
+  try{
+    const r=await fetch(WORKER+'/web/estado',{headers:{Authorization:'Bearer '+TOKEN}});
+    if(r.status===401){localStorage.removeItem('rv_token');TOKEN='';return;}
+    if(!r.ok) return;
+    (await r.json()).cambios.forEach(aplicarCambio);
+    refrescar();
+  }catch(e){}
+}
+let tt;
+function aviso(t){const x=document.getElementById('toast');x.textContent=t;x.style.display='block';clearTimeout(tt);tt=setTimeout(()=>x.style.display='none',3500);}
+async function enviar(c){
+  try{
+    const r=await api('/web/cambio',c);
+    aplicarCambio(Object.assign({},c,{id:r.id}));refrescar();return true;
+  }catch(e){aviso('⚠️ '+e.message);return false;}
+}
+
+/* ---------- editar / nota ---------- */
+const dlg=document.getElementById('ed'), frm=document.getElementById('edf');
+let editando=null;
+const CAMPOS=['titulo','resumen','link','organizador','fecha_limite','fecha_evento','costo','proximo_paso','estado','categoria','notas'];
+function abrir(id,modo){
+  const it=DATOS[id]; editando=id;
+  dlg.className=modo==='nota'?'solo-nota':'';
+  document.getElementById('edt').textContent=(modo==='nota'?'📝 Nota: ':'✏️ Editar: ')+(it.titulo||id);
+  CAMPOS.forEach(c=>{frm.elements[c].value=it[c]==null?'':it[c];});
+  dlg.showModal();
+  if(modo==='nota') frm.elements.notas.focus();
+}
+frm.onsubmit=async e=>{
+  e.preventDefault();
+  const it=DATOS[editando], datos={};
+  CAMPOS.forEach(c=>{const v=frm.elements[c].value.trim();if(v!==(it[c]||'')) datos[c]=v;});
+  if(datos.titulo==='') delete datos.titulo;
+  dlg.close();
+  if(!Object.keys(datos).length) return;
+  if(await enviar({accion:'editar',ficha_id:editando,datos:datos})) aviso('✅ Guardado');
+};
+document.getElementById('cancelar').onclick=()=>dlg.close();
+
+/* ---------- eventos ---------- */
+document.querySelectorAll('.filtro').forEach(c=>c.onclick=()=>elegir(c.dataset.f));
+cont.addEventListener('click',async e=>{
+  const t=e.target, p=t.closest('.post'); if(!p) return;
+  if(t.classList.contains('ver')){
+    p.classList.toggle('abierto');
+    t.textContent=p.classList.contains('abierto')?'▴ Menos':'▾ Detalles';
+  }else if(t.classList.contains('mini')&&!t.classList.contains('ico')){
+    visor.firstElementChild.src=t.src;visor.style.display='flex';
+  }else if(t.classList.contains('web')){
+    const a=t.dataset.a, id=p.id;
+    if(a==='editar'||a==='nota') abrir(id,a);
+    else if(a==='eliminar'){
+      if(confirm('¿Eliminar «'+DATOS[id].titulo+'»?\nQueda en la Papelera y se puede restaurar.')&&await enviar({accion:'eliminar',ficha_id:id})) aviso('🗑️ Eliminada. Podés restaurarla desde la Papelera.');
+    }else if(a==='restaurar'){
+      if(await enviar({accion:'restaurar',ficha_id:id})) aviso('↩️ Restaurada');
+    }
+  }
+});
+document.querySelectorAll('.prox').forEach(a=>a.onclick=()=>{
+  const p=document.getElementById(a.getAttribute('href').slice(1));
+  if(p){p.classList.add('abierto');const b=p.querySelector('.ver');if(b)b.textContent='▴ Menos';}
+});
+document.getElementById('q').oninput=aplicar;
+document.getElementById('orden').onchange=ordenar;
+const visor=document.getElementById('visor');
+visor.onclick=()=>visor.style.display='none';
+document.addEventListener('keydown',e=>{if(e.key==='Escape')visor.style.display='none';});
+refrescar();
+cargarCambios();
+</script>
+</body></html>
