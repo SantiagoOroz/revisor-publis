@@ -3132,7 +3132,7 @@ function pedirClave(){
   if(t&&t.trim()){TOKEN=t.trim();localStorage.setItem('rv_token',TOKEN);}
   marcarClave(); return !!TOKEN;
 }
-document.getElementById('clave').onclick=()=>{if(pedirClave()){aviso('🔑 Clave guardada');cargarCambios();}};
+document.getElementById('clave').onclick=()=>{if(pedirClave()){aviso('🔑 Clave guardada');cargarCambios();cargarListas();}};
 async function api(ruta,cuerpo){
   if(!TOKEN&&!pedirClave()) throw new Error('Falta la clave: tocá «Poner clave» y volvé a Guardar');
   const r=await fetch(WORKER+ruta,{method:cuerpo?'POST':'GET',headers:Object.assign({Authorization:'Bearer '+TOKEN},cuerpo?{'content-type':'application/json'}:{}),body:cuerpo?JSON.stringify(cuerpo):undefined});
@@ -3227,6 +3227,24 @@ document.getElementById('cancelar').onclick=()=>dlg.close();
 let LISTAS={};
 try{LISTAS=JSON.parse(localStorage.getItem('rv_listas')||'{}')||{};}catch(e){LISTAS={};}
 const guardarListas=()=>localStorage.setItem('rv_listas',JSON.stringify(LISTAS));
+/* Las listas viven en el Worker (así la PC también las ve); localStorage queda como copia. */
+async function sincLista(c){
+  try{const r=await api('/web/listas',c);LISTAS=r.listas;guardarListas();renderListas();pintarOpciones();refrescar();}
+  catch(e){aviso('⚠️ '+e.message);}
+}
+async function cargarListas(){
+  if(!WORKER||!TOKEN) return;
+  try{
+    let srv=(await api('/web/listas')).listas;
+    if(!Object.keys(srv).length&&Object.keys(LISTAS).length){
+      for(const n of Object.keys(LISTAS)){
+        srv=(await api('/web/listas',{accion:'crear',lista:n})).listas;
+        for(const id of LISTAS[n]) srv=(await api('/web/listas',{accion:'agregar',lista:n,ficha_id:id})).listas;
+      }
+    }
+    LISTAS=srv;guardarListas();renderListas();refrescar();
+  }catch(e){}
+}
 const enListas=id=>Object.keys(LISTAS).filter(n=>LISTAS[n].includes(id));
 function marcarGuardadas(){
   document.querySelectorAll('.post .guardar').forEach(b=>{
@@ -3259,18 +3277,20 @@ opcL.onchange=e=>{
   const a=LISTAS[n], i=a.indexOf(listando);
   if(e.target.checked&&i<0) a.push(listando); else if(!e.target.checked&&i>=0) a.splice(i,1);
   cambioListas();
+  sincLista({accion:e.target.checked?'agregar':'quitar',lista:n,ficha_id:listando});
 };
 opcL.onclick=e=>{
   const b=e.target.closest('.borrar'); if(!b) return;
   e.preventDefault();
   const n=b.dataset.n;
-  if(confirm('¿Borrar la lista «'+n+'»? Las publicaciones no se borran.')){delete LISTAS[n];cambioListas();}
+  if(confirm('¿Borrar la lista «'+n+'»? Las publicaciones no se borran.')){delete LISTAS[n];cambioListas();sincLista({accion:'borrar',lista:n});}
 };
 function crearLista(){
   const n=nuevaL.value.trim(); if(!n) return;
   if(!LISTAS[n]) LISTAS[n]=[];
   if(!LISTAS[n].includes(listando)) LISTAS[n].push(listando);
   nuevaL.value=''; cambioListas();
+  sincLista({accion:'agregar',lista:n,ficha_id:listando});
 }
 document.getElementById('lst-crear').onclick=crearLista;
 nuevaL.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();crearLista();}};
@@ -3317,5 +3337,6 @@ Object.keys(DATOS).forEach(pintar);  // recalcula los días que faltan con la fe
 pintarProx();
 refrescar();
 cargarCambios();
+cargarListas();
 </script>
 </body></html>
